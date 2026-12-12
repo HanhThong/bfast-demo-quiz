@@ -1,0 +1,12 @@
+## Steps
+
+1. `POST /auth/register` with the name `" A "` → 400 `INVALID_DISPLAY_NAME`
+2. the `users` table has no new row
+
+## Expected result
+
+The `users` table has no new row
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-1.1.4.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

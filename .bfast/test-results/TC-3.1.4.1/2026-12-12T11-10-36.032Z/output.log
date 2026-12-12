@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/play-public-quiz.spec.ts:37:1 › TC-3.1.4.1 Scoring 3 of 5 shows 3/5 and marks 2 questions wrong (1.8s)
+
+  1 passed (2.9s)

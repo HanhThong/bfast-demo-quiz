@@ -1,0 +1,13 @@
+## Steps
+
+1. Start an attempt (`POST /quizzes/:id/attempts`) and do not submit it
+2. take and submit another
+3. `GET /quizzes/:id/attempts` → exactly 1 item, the submitted one
+
+## Expected result
+
+Exactly 1 item, the submitted one
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.6.3.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

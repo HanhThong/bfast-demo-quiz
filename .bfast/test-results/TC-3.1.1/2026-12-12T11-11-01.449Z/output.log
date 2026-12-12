@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/play-public-quiz.spec.ts:6:1 › TC-3.1.1 Smoke: play a public quiz from start to finish in the browser (1.1s)
+
+  1 passed (1.9s)

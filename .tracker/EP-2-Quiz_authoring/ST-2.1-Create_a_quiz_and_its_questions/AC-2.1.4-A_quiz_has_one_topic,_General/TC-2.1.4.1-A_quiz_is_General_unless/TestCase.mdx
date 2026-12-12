@@ -1,0 +1,13 @@
+## Steps
+
+1. `POST /quizzes` with no `topic`, then with `topic: "math"`
+2. `POST /quizzes` with `topic: "Maths"`
+3. `PUT /quizzes/:id` of the maths quiz with `topic: "geography"`, then `GET /quizzes/:id`
+
+## Expected result
+
+`general`, then `math`; the unknown topic answers `400 VALIDATION`; after the update the quiz reads `geography`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.1.4.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

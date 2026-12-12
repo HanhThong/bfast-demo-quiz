@@ -1,0 +1,18 @@
+# Development override (environments.composeOverrides). The web is the same nginx image as in production:
+# after a change to services/web, rebuild it (BFAST: Stop, then Start the environment, which runs
+# `up --build`). The API runs its `dev` stage so an edit — Claude Code's, after Implement — reloads at once.
+# The database is published on this machine only, for the API's e2e checks and `migration:generate`.
+# Only src/ is mounted: node_modules stay the image's, so a fresh worktree without them still starts.
+# SEED_DEMO gives an empty database the sample teacher and quizzes, whose password and PIN are published.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+
+  api:
+    build:
+      target: dev
+    environment:
+      SEED_DEMO: "1"
+    volumes:
+      - ./services/api/src:/repo/services/api/src

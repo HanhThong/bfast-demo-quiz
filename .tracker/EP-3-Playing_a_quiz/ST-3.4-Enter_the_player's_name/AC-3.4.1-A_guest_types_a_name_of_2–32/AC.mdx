@@ -1,0 +1,3 @@
+**Given** a player who is not signed in opens a quiz
+**When** they press Start with a blank name, or a name that, trimmed, is shorter than 2 or longer than 32 characters
+**Then** the quiz does not start: the web shows the error under the name field, and the API answers 400 `NAME_REQUIRED` for a missing name and refuses a name of the wrong length too

@@ -1,0 +1,15 @@
+$ vitest run --config vitest.e2e.config.ts -t 'TC-3.2.2.1 '
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+
+ ↓ tests/e2e/quizzes.spec.ts (20 tests | 20 skipped)
+ ↓ tests/e2e/accounts.spec.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/images.spec.ts (8 tests | 8 skipped)
+ ✓ tests/e2e/play.spec.ts (16 tests | 15 skipped) 400ms
+     ✓ TC-3.2.2.1 A wrong PIN answers 404 PIN_INVALID  397ms
+
+ Test Files  1 passed | 3 skipped (4)
+      Tests  1 passed | 52 skipped (53)
+   Start at  18:11:14
+   Duration  785ms (transform 333ms, setup 0ms, import 543ms, tests 400ms, environment 1ms)
+

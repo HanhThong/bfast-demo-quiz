@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-1.1.4.1
+title: A 1-character display name answers 400 INVALID_DISPLAY_NAME
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T05:24:00.000Z
+updatedAt: 2026-11-17T21:34:00.000Z

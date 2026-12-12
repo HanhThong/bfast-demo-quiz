@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-2.1.2.2
+title: A question with no correct answer is refused
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T05:48:00.000Z
+updatedAt: 2026-11-17T22:22:00.000Z

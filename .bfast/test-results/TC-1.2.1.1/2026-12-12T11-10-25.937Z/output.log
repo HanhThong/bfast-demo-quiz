@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/accounts/sign-in.spec.ts:6:1 › TC-1.2.1.1 A wrong password shows "Wrong email or password" (1.7s)
+
+  1 passed (2.7s)

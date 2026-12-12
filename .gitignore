@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+e2e/test-results/
+e2e/playwright-report/
+# Playwright's raw evidence: BFAST copies each run's into .bfast/test-results/, which is committed.
+e2e/evidence/
+e2e/ui-tour/

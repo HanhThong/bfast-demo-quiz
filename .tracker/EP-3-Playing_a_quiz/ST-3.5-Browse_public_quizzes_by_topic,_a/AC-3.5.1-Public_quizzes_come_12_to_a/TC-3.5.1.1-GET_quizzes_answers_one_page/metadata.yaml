@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-3.5.1.1
+title: GET /quizzes answers one page at a time, newest first, with the total
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-12-06T08:00:00.000Z
+updatedAt: 2026-12-06T09:30:00.000Z

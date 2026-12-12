@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: ST-3.2
+title: Join a private quiz with a PIN
+status: in-progress
+createdBy: Demo User
+createdAt: 2026-11-16T02:48:00.000Z
+updatedAt: 2026-11-17T19:36:00.000Z
+blockedBy: ST-2.2

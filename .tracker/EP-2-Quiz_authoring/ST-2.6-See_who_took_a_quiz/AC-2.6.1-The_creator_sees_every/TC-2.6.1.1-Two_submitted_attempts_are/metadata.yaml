@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-2.6.1.1
+title: Two submitted attempts are both listed, newest first
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T06:21:00.000Z
+updatedAt: 2026-11-17T23:28:00.000Z

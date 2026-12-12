@@ -1,0 +1,249 @@
+/* Back and the heading on one row; the heading then reads as the page's, not the first card's. */
+.editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.editor-head h1 {
+  margin: 0;
+}
+
+.editor-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+
+/* The column's gap spaces them: index.css's `.card > .field + .field` margin would double it. */
+.editor-details > .field + .field {
+  margin-top: 0;
+}
+
+/* The first field is the quiz's title. */
+.editor-details .field:first-child input {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* Topic and time limit share a row while each has 14rem. */
+.details-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--form-gap);
+  align-items: start;
+}
+
+.details-row .short-input {
+  max-width: none;
+}
+
+/* A section's gap above it; the stack gives the rest. */
+.questions-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: calc(var(--section-gap) - var(--stack-gap));
+}
+
+.questions-head h2 {
+  margin: 0;
+}
+
+.count-badge {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.question-editor {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.question-editor:focus-within {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-raised);
+}
+
+/* Floated, as on the play screen, so the legend lays out inside the card instead of on the fieldset's
+   border. The tight line height keeps the card's padding the only space above the words. */
+.question-editor legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--space-3);
+  padding-inline-end: calc(var(--control-height) + var(--space-2));
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  line-height: 1.25;
+}
+
+/* Below the floated legend: the remove button between them is out of the flow, so `legend + *` is not enough. */
+.question-editor > .field {
+  clear: both;
+}
+
+/* Its middle on the legend's (a 16 px line), its end on the answers' remove buttons. */
+.remove-question {
+  position: absolute;
+  top: calc(var(--card-padding) + (var(--space-4) - var(--control-height)) / 2);
+  inset-inline-end: var(--card-padding);
+}
+
+.question-editor > .image-field,
+.option-hint {
+  margin-top: var(--form-gap);
+}
+
+.question-editor > .option-editors + .hint,
+.question-editor > .field-error {
+  margin-top: var(--space-2);
+}
+
+.option-editors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.option-editors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* [correct?] [answer text] [remove]: one line at every width. */
+.option-editor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* index.css gives it a field's full width; in this row it takes what the toggle and remove button leave. */
+.option-editor input[type='text'] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+}
+
+.option-editor:has(.correct-toggle input:checked) input[type='text'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* The "correct" checkbox, in a box the size of a control so the row lines up. */
+.correct-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.correct-toggle:hover {
+  border-color: var(--line-strong);
+}
+
+.correct-toggle:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.correct-toggle input {
+  flex: none;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.question-editor .row-actions {
+  margin-top: var(--space-2);
+}
+
+/* Add answer: an empty row waiting to be filled. */
+.button.add-option {
+  border-style: dashed;
+  color: var(--accent);
+}
+
+/* Add question: a placeholder for the next card. */
+.button.add-question {
+  min-height: calc(var(--control-height) + var(--space-4));
+  border: 2px dashed var(--line-strong);
+  background: transparent;
+  color: var(--accent);
+}
+
+.button.add-question:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Save stays in reach however long the quiz is. Its words start where the cards' content starts; Save
+   sits closer to the edge, as a toolbar's button does. */
+.editor-save {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: 4;
+  align-items: stretch;
+  padding: var(--space-3);
+  padding-inline-start: var(--card-padding);
+  box-shadow: var(--shadow-raised);
+}
+
+.editor-save-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.image-preview {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+
+.image-preview .question-image {
+  max-height: 16rem;
+  border: 0;
+}
+
+.image-preview .question-image {
+  margin: 0;
+}
+
+.image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.image-status {
+  margin: 0;
+  font-size: 0.875rem;
+}

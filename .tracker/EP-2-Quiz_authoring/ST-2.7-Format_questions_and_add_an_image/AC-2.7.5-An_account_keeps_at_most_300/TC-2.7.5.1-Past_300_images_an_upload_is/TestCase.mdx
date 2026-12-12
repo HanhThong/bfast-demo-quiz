@@ -1,0 +1,13 @@
+## Steps
+
+1. A new account holding 299 images, one of them a day and a minute old and used by no question
+2. upload a PNG → 201 (the leftover goes, 299 kept); upload another → 201 (300)
+3. upload a third → 409 `IMAGE_QUOTA`, and the account still holds 300
+
+## Expected result
+
+The quota counts only images worth keeping, and stops at 300
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.7.5.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

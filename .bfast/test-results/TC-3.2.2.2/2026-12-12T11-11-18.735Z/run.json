@@ -1,0 +1,21 @@
+{
+  "startedAt": "2026-12-12T11:11:18.735Z",
+  "finishedAt": "2026-12-12T11:11:21.651Z",
+  "outcome": "passed",
+  "exitCode": 0,
+  "author": "Demo User",
+  "command": "pnpm --dir e2e exec playwright test --grep \"TC-3.2.2.2 \"",
+  "evidencePattern": "e2e/evidence/**/TC-3.2.2.2.*",
+  "files": [
+    {
+      "name": "TC-3.2.2.2.webm",
+      "size": 160378
+    },
+    {
+      "name": "TC-3.2.2.2.zip",
+      "size": 372677
+    }
+  ],
+  "outputTruncated": false,
+  "warnings": []
+}

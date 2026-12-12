@@ -1,0 +1,15 @@
+$ vitest run --config vitest.e2e.config.ts -t 'TC-3.2.1.2 '
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+
+ ↓ tests/e2e/images.spec.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/accounts.spec.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/quizzes.spec.ts (20 tests | 20 skipped)
+ ✓ tests/e2e/play.spec.ts (16 tests | 15 skipped) 381ms
+     ✓ TC-3.2.1.2 A PIN with spaces around it is still accepted  378ms
+
+ Test Files  1 passed | 3 skipped (4)
+      Tests  1 passed | 52 skipped (53)
+   Start at  18:11:11
+   Duration  727ms (transform 254ms, setup 0ms, import 483ms, tests 381ms, environment 1ms)
+

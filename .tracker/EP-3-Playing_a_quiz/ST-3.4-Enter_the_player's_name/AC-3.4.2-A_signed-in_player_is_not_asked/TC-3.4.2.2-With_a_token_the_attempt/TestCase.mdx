@@ -1,0 +1,12 @@
+## Steps
+
+1. Lena signs in
+2. `POST /quizzes/:id/attempts` with her token and `name: "Someone else"` → the attempt has Lena's `user_id`, the name "Lena" and `isGuest: false`
+
+## Expected result
+
+The attempt has Lena's `user_id`, the name "Lena" and `isGuest: false`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-3.4.2.2 "` in `services/api` (an end-to-end test calling the API over HTTP).

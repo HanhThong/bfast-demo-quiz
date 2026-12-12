@@ -1,0 +1,14 @@
+**As a** student whose teacher read out a PIN
+**I want** to type it on the home page
+**So that** I reach my class's test.
+
+## Behaviour
+
+- The right PIN opens the quiz
+- A wrong PIN gives one generic error and reveals no quiz
+- Lock PIN entry after 5 wrong attempts
+- A private quiz cannot be opened by its id without the PIN
+
+## Notes
+
+SEQ-1 on this story draws the flow web → `POST /quizzes/join` → open an attempt.

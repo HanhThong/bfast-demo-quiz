@@ -1,0 +1,12 @@
+## Steps
+
+1. `POST /quizzes` with `questions: []` → 400 `QUIZ_EMPTY`
+2. `GET /quizzes/mine` has no new quiz
+
+## Expected result
+
+`GET /quizzes/mine` has no new quiz
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.1.1.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

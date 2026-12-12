@@ -1,0 +1,79 @@
+{
+  "trackerFolder": ".tracker",
+  "userName": "Demo User",
+  "ai": {
+    "provider": "claude-cli",
+    "model": "sonnet",
+    "concurrency": 3
+  },
+  "environments": {
+    "worktreesFolder": "~/bfast-worktrees",
+    "portVariables": [
+      "WEB_PORT",
+      "DB_PORT"
+    ],
+    "mainPort": "WEB_PORT",
+    "composeFile": "docker-compose.yml",
+    "composeOverrides": [
+      "docker-compose.dev.yml"
+    ]
+  },
+  "tests": {
+    "command": "pnpm --dir e2e exec playwright test --grep \"{{id}} \"",
+    "evidence": "e2e/evidence/**/{{id}}.*",
+    "concurrency": 1,
+    "idleTimeout": 300,
+    "services": [
+      {
+        "id": "api",
+        "name": "API",
+        "folder": "services/api",
+        "unit": {
+          "command": "pnpm test",
+          "coverage": "coverage/lcov.info"
+        },
+        "e2e": {
+          "testCommand": "pnpm e2e -t \"{{id}} \"",
+          "compose": [
+            "web",
+            "api",
+            "postgres"
+          ]
+        }
+      },
+      {
+        "id": "web",
+        "name": "Web",
+        "folder": "services/web",
+        "unit": {
+          "command": "pnpm test",
+          "coverage": "coverage/lcov.info"
+        }
+      }
+    ]
+  },
+  "scan": {
+    "mode": "auto"
+  },
+  "implement": {
+    "agent": "claude-code"
+  },
+  "mcp": {
+    "enabled": true,
+    "port": 17711,
+    "functions": [
+      "read",
+      "write",
+      "delete",
+      "designs",
+      "status",
+      "tests",
+      "scan",
+      "environments",
+      "settings"
+    ]
+  },
+  "git": {
+    "commitMessage": "{{id}}: {{title}}"
+  }
+}

@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-3.1.2.2
+title: One extra wrong answer scores the question wrong
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T07:15:00.000Z
+updatedAt: 2026-11-17T23:39:00.000Z

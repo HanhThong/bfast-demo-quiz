@@ -1,0 +1,13 @@
+## Steps
+
+1. Create account A
+2. `POST /auth/register` again with A's email → 409, body `{ code: "EMAIL_TAKEN" }`
+3. the `users` table still has one row with that email
+
+## Expected result
+
+The `users` table still has one row with that email
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-1.1.1.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

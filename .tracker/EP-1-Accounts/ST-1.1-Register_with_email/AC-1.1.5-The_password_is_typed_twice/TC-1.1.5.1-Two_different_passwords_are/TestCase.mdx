@@ -1,0 +1,12 @@
+## Steps
+
+1. Open the form, fill in the display name, the email and `password123`, type `password124` as the password again, press Sign up → "The two passwords are different" shows under the second password field
+2. no request reaches `/auth/register`
+
+## Expected result
+
+No request reaches `/auth/register`
+
+## Runs with
+
+Playwright: `e2e/tests/`, the test whose name starts with `TC-1.1.5.1 `.

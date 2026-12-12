@@ -1,0 +1,11 @@
+## Steps
+
+1. `POST /quizzes/join` with a PIN that does not exist → 404 `{ code: "PIN_INVALID" }`, with no id or title in the body
+
+## Expected result
+
+404 `{ code: "PIN_INVALID" }`, with no id or title in the body
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-3.2.2.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

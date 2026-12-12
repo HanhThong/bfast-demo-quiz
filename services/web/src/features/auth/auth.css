@@ -1,0 +1,224 @@
+.card.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  padding: 0;
+  overflow: hidden;
+}
+
+.auth-pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding: var(--card-padding-large);
+  background:
+    radial-gradient(circle at 100% 0%, var(--cover-glow) 0 20%, transparent 20.5%),
+    radial-gradient(circle at 0% 100%, var(--cover-glow) 0 26%, transparent 26.5%),
+    var(--brand-panel);
+  color: var(--accent-text);
+}
+
+.auth-pitch p {
+  margin: 0;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.auth-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-control);
+  background: var(--cover-glow);
+  font-size: 1.25rem;
+}
+
+.auth-pitch-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--title-gap);
+}
+
+.auth-pitch-title {
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.auth-pitch-lead {
+  color: var(--brand-panel-text);
+  font-size: 1.0625rem;
+}
+
+.auth-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-benefit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'icon title'
+    'icon text';
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.auth-benefit-icon {
+  grid-area: icon;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-control);
+  background: var(--cover-glow);
+}
+
+.auth-benefit-title {
+  grid-area: title;
+  align-self: end;
+  font-weight: 700;
+}
+
+.auth-benefit-text {
+  grid-area: text;
+  align-self: start;
+  color: var(--brand-panel-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* Top-aligned, so the tabs stay put when Register's longer form replaces Sign in's. */
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  padding: var(--card-padding-large);
+}
+
+.auth-head {
+  margin-bottom: var(--section-gap);
+}
+
+.auth-head h1 {
+  margin-bottom: var(--title-gap);
+  text-wrap: balance;
+}
+
+/* A form's gap above the form, not a section's: the tabs are its first choice. */
+.auth-main .tabs {
+  margin-bottom: var(--form-gap);
+}
+
+.auth-note {
+  margin: var(--section-gap) 0 0;
+  padding-top: var(--section-gap);
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+.auth-welcome {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.input-adorned {
+  position: relative;
+}
+
+.input-icon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: var(--control-padding-x);
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  pointer-events: none;
+  transition: color var(--transition);
+}
+
+.input-adorned:focus-within .input-icon {
+  color: var(--accent);
+}
+
+.field .input-adorned input:not([type='checkbox'], [type='radio']) {
+  padding-inline-start: calc(var(--control-padding-x) + 28px);
+}
+
+.field .input-adorned.with-action input:not([type='checkbox'], [type='radio']) {
+  padding-inline-end: var(--control-height);
+}
+
+/* Edge draws its own eye in a password field; ours is the one that is named. */
+.input-adorned input::-ms-reveal {
+  display: none;
+}
+
+/* Inside the field's border, so its hover never paints over the border. */
+.icon-button.input-action {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+  width: calc(var(--control-height) - 2px);
+  height: calc(var(--control-height) - 2px);
+}
+
+.icon-button.input-action:focus-visible {
+  outline-offset: -3px;
+}
+
+.icon-button.input-action[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.button.auth-submit {
+  width: 100%;
+}
+
+@media (max-width: 520px) {
+  .card.auth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-pitch {
+    background:
+      radial-gradient(circle at 100% 0%, var(--cover-glow) 0 30%, transparent 30.5%),
+      var(--brand-panel);
+  }
+
+  /* The header right above already shows the mark and the name. */
+  .auth-pitch .auth-brand {
+    display: none;
+  }
+
+  .auth-pitch-title {
+    font-size: 1.25rem;
+  }
+
+  .auth-pitch-lead {
+    font-size: 0.9375rem;
+  }
+
+  /* The benefits wait for a wider screen, so the fields stay in view. */
+  .auth-benefits {
+    display: none;
+  }
+}

@@ -1,0 +1,12 @@
+## Steps
+
+1. A quiz of two questions; start an attempt and submit it with no answer
+2. the result's `questions` → each has `questionId`, `correct: false` and an empty `chosenOptionIds`, and nothing more
+
+## Expected result
+
+No correct answer is in the result, so submitting a blank attempt teaches nothing for the next one
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-3.1.4.2 "` in `services/api` (an end-to-end test calling the API over HTTP).

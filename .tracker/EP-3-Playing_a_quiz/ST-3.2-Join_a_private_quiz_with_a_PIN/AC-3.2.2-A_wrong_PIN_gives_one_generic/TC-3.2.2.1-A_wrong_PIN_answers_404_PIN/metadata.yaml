@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-3.2.2.1
+title: A wrong PIN answers 404 PIN_INVALID
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T07:33:00.000Z
+updatedAt: 2026-11-18T00:15:00.000Z

@@ -1,0 +1,17 @@
+/* Formatted text: a paragraph is a line, as in the editor. */
+.rich-text p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.text-small {
+  font-size: var(--text-size-small);
+}
+
+.text-large {
+  font-size: var(--text-size-large);
+}
+
+.text-xlarge {
+  font-size: var(--text-size-xlarge);
+}

@@ -1,0 +1,13 @@
+## Steps
+
+1. A creates a quiz
+2. B sends `PUT /quizzes/:id` with a new title → 403 `NOT_OWNER`
+3. the title is unchanged
+
+## Expected result
+
+The title is unchanged
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.5.1.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

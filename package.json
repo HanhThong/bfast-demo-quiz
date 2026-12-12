@@ -1,0 +1,11 @@
+{
+  "name": "bfast-demo-quiz",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Quick Quiz: the example project that demos every BFAST feature",
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "test": "pnpm -r --filter \"./services/*\" test",
+    "lint": "pnpm -r --filter \"./services/*\" lint"
+  }
+}

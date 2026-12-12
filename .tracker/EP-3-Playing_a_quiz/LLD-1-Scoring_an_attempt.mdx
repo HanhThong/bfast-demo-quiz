@@ -1,0 +1,36 @@
+---
+title: Scoring an attempt
+style: low-level-design
+createdBy: Demo User
+createdAt: 2026-11-18T10:36:00.000Z
+updatedAt: 2026-11-18T10:36:00.000Z
+---
+
+## Scoring
+
+A question scores 1 when the **set** of answers the player picked equals the **set** of correct answers, in any order. Everything else scores 0: an answer missing, an extra answer, no answer. There is no partial credit.
+
+```mermaid
+flowchart TD
+    A[POST /attempts/:id/submit] --> B{Already submitted?}
+    B -- yes --> E1[409 ALREADY_SUBMITTED]
+    B -- no --> C{Past the deadline + 5 s?}
+    C -- yes --> E2[409 TIME_UP, attempt closed with 0]
+    C -- no --> D[Each question: compare the picked set with the correct set]
+    D --> F{Equal sets?}
+    F -- yes --> G[+1]
+    F -- no --> H[+0]
+    G --> I[Save the score, submitted_at]
+    H --> I
+    I --> J[200 Result: score, each question right or wrong]
+```
+
+## Where it is in the code
+
+- `services/api/src/modules/attempts/submit-attempt/scoring.ts`: scores one question and a whole attempt. It is the only place that decides right or wrong.
+- `services/api/src/modules/attempts/submit-attempt/submit-attempt.controller.ts`: the NestJS submit route, `POST /attempts/:id/submit`; it hands the request to the handler.
+- `services/api/src/modules/attempts/submit-attempt/submit-attempt.handler.ts`: `SubmitAttemptHandler.handle` checks the body's shape and the deadline, then calls `scoring.ts`.
+
+## Time limits
+
+The server sets the deadline (`deadline`) when an attempt starts. The web counts down and submits at 0, but the server decides: a submission arriving more than 5 seconds after the deadline is refused.

@@ -1,0 +1,13 @@
+## Steps
+
+1. `POST /images` with a PNG → 201 `{ id }`
+2. `POST /quizzes` with two questions, the second carrying that image; `POST /quizzes` with a quiz with no image
+3. `GET /quizzes`
+
+## Expected result
+
+The first quiz's `coverImageId` is the image's id; the second quiz's is `null`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-3.1.5.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

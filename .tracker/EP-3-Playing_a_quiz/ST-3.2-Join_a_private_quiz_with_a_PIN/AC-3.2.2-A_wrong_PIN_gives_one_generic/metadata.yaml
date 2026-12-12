@@ -1,0 +1,8 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: AC-3.2.2
+title: A wrong PIN gives one generic error and reveals no quiz
+status: done
+createdBy: Demo User
+createdAt: 2026-11-16T04:36:00.000Z
+updatedAt: 2026-11-17T21:35:00.000Z

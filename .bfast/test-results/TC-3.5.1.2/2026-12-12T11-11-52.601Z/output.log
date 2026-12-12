@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/browse-public-quizzes.spec.ts:7:1 › TC-3.5.1.2 Twelve quizzes a page: Next shows the next page, and the pages say which one is open (1.9s)
+
+  1 passed (2.9s)

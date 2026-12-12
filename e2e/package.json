@@ -1,0 +1,16 @@
+{
+  "name": "e2e",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "ui-tour": "node scripts/ui-tour.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

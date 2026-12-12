@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: ST-3.3.1
+title: Count down and submit automatically when time runs out
+status: done
+createdBy: Demo User
+createdAt: 2026-11-16T04:51:00.000Z
+updatedAt: 2026-11-17T22:05:00.000Z
+relatesTo: ST-3.1

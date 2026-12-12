@@ -1,0 +1,14 @@
+**As a** player looking for something to play
+**I want** to see the public quizzes a page at a time and narrow them to one topic
+**So that** I find a quiz on what I am learning without scrolling past every quiz there is.
+
+## Behaviour
+
+- The home page shows 12 public quizzes a page, newest first, with Previous, Next and the page numbers
+- A chip per topic that has quizzes, with how many; picking one shows only that topic, from its first page
+- Every card names its topic, and its cover takes the topic's colour
+
+## Notes
+
+`GET /quizzes?page=&pageSize=&topic=` answers one page with the total and every topic's count. The topics
+are a fixed list (docs/api.md `Topic`), so the web names each one in the reader's language.

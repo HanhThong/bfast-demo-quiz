@@ -1,0 +1,11 @@
+## Steps
+
+1. `POST /auth/login` with an unknown email and with a wrong password → both responses have the same status and the same body
+
+## Expected result
+
+Both responses have the same status and the same body
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-1.2.1.2 "` in `services/api` (an end-to-end test calling the API over HTTP).

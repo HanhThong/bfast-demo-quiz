@@ -1,0 +1,12 @@
+## Steps
+
+1. Create over the API a question whose text is `<b>not bold</b><img src=x onerror=alert(1)>`
+2. open it to play → the characters show as written, nothing is bold, no image element appears and no dialog opens
+
+## Expected result
+
+The characters show as written, nothing is bold, no image element appears and no dialog opens
+
+## Runs with
+
+Playwright: `e2e/tests/`, the test whose name starts with `TC-2.7.4.2 `.

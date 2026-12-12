@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-2.7.4.1
+title: An unknown formatting key or size answers 400 VALIDATION
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T07:00:00.000Z
+updatedAt: 2026-11-17T23:09:00.000Z

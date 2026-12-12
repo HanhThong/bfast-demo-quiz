@@ -1,0 +1,11 @@
+## Steps
+
+1. `POST /images` with `Content-Type: image/svg+xml` → 400 `IMAGE_INVALID`
+
+## Expected result
+
+400 `IMAGE_INVALID`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.7.3.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

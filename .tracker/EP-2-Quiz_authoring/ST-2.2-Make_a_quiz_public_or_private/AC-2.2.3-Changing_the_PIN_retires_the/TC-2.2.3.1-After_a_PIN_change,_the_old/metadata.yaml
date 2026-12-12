@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-2.2.3.1
+title: After a PIN change, the old PIN answers PIN_INVALID
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T06:06:00.000Z
+updatedAt: 2026-11-17T22:58:00.000Z

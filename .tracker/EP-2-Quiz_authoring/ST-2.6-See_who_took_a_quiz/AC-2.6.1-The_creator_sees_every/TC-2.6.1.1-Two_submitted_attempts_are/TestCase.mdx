@@ -1,0 +1,13 @@
+## Steps
+
+1. Create a quiz
+2. take and submit it twice, a second apart
+3. `GET /quizzes/:id/attempts` with the creator's token → 200, 2 items, the later submission first, each with `name`, `isGuest`, `score`, `submittedAt` and `durationSeconds`
+
+## Expected result
+
+200, 2 items, the later submission first, each with `name`, `isGuest`, `score`, `submittedAt` and `durationSeconds`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.6.1.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

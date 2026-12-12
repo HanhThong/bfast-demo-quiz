@@ -1,0 +1,36 @@
+.card > h1:has(+ .quiz-title-line) {
+  margin-bottom: var(--title-gap);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: var(--space-3) var(--space-2);
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+/* The first and last columns' words on the card's edges, like the heading above them. */
+th:first-child,
+td:first-child {
+  padding-inline-start: 0;
+}
+
+th:last-child,
+td:last-child {
+  padding-inline-end: 0;
+}
+
+th {
+  font-size: 0.85rem;
+  color: var(--muted);
+}

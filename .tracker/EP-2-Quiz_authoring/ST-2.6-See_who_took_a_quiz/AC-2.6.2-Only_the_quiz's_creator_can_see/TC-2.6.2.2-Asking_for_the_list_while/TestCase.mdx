@@ -1,0 +1,11 @@
+## Steps
+
+1. `GET /quizzes/:id/attempts` with no token → 401
+
+## Expected result
+
+401
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.6.2.2 "` in `services/api` (an end-to-end test calling the API over HTTP).

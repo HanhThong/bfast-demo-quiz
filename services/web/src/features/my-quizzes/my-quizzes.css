@@ -1,0 +1,211 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.dashboard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+
+.dashboard-title h1 {
+  margin-bottom: var(--title-gap);
+}
+
+.dashboard-title p {
+  margin: 0;
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: var(--stack-gap);
+  margin: 0;
+}
+
+/* The <dl> puts the label (<dt>) first; the number is drawn above it. */
+.stat-tile {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.stat-value {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-quiz-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.my-quiz-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--stack-gap);
+}
+
+.my-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  transition: box-shadow var(--transition), border-color var(--transition);
+}
+
+.my-quiz:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-raised);
+}
+
+.my-quiz-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.my-quiz-title {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.my-quiz-meta {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.badge.public,
+.badge.private {
+  flex: none;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.badge.public {
+  background: var(--bg);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.badge.private {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle input {
+  flex: none;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.pin-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--control-padding-x);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+}
+
+.pin-label,
+.pin-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pin-copied {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+}
+
+.pin {
+  font-size: 1.25rem;
+  letter-spacing: 0.15em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* At the bottom, so the cards of a row line them up. */
+.my-quiz > .toggle {
+  margin-top: auto;
+}
+
+.my-quiz-actions {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.my-quiz-actions .danger {
+  margin-inline-start: auto;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--title-gap);
+  padding-block: var(--space-8);
+  text-align: center;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 36rem;
+}
+
+.empty-state .button {
+  margin-top: calc(var(--form-gap) - var(--title-gap));
+}
+
+.empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: calc(var(--space-4) - var(--title-gap));
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.empty-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}

@@ -1,0 +1,12 @@
+## Steps
+
+1. A uploads an image
+2. B creates a quiz whose question 1 has A's `imageId` → 400 `IMAGE_NOT_FOUND`, `question: 1`
+
+## Expected result
+
+400 `IMAGE_NOT_FOUND`, `question: 1`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.7.2.3 "` in `services/api` (an end-to-end test calling the API over HTTP).

@@ -1,0 +1,12 @@
+## Steps
+
+1. Create `lena@example.com`
+2. register `Lena@Example.COM` → 409 `EMAIL_TAKEN`
+
+## Expected result
+
+409 `EMAIL_TAKEN`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-1.1.1.2 "` in `services/api` (an end-to-end test calling the API over HTTP).

@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/private-quiz.spec.ts:6:1 › TC-3.2.1.1 Typing the right PIN opens the play screen (1.8s)
+
+  1 passed (2.8s)

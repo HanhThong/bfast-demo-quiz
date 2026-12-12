@@ -1,0 +1,510 @@
+.join-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent) 0 22%, transparent 23%),
+    radial-gradient(circle at 92% 120%, color-mix(in srgb, var(--accent) 9%, transparent) 0 18%, transparent 19%),
+    linear-gradient(120deg, var(--accent-soft), var(--surface) 65%);
+}
+
+.join-intro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.join-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-large);
+  height: var(--control-height-large);
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+
+.join-banner h2 {
+  margin: 0 0 var(--title-gap);
+  font-size: 1.25rem;
+}
+
+.join-hint {
+  margin: 0;
+}
+
+.pin-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+}
+
+.pin-form .field-error {
+  margin: 0;
+}
+
+/* One control: the field and Join share a border, so they read as a single thing to fill in and press. */
+.pin-group {
+  display: flex;
+  height: var(--control-height-large);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--shadow-button);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.pin-group:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.pin-group:has(.pin-input[aria-invalid='true']) {
+  border-color: var(--wrong);
+}
+
+.pin-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  background: transparent;
+  /* Monospaced, so every digit and every gap is the same width and the six read as one even row. */
+  font-family: var(--font-digits);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+}
+
+.pin-input:focus-visible {
+  outline: none;
+}
+
+/* The hint reads as words, in the body font and size: only typed digits are spaced out. */
+.pin-input::placeholder {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  opacity: 0.6;
+}
+
+.button.join-button {
+  flex: none;
+  height: auto;
+  margin: var(--space-1);
+}
+
+.quiz-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A section's gap above it; the stack gives the rest. */
+.public-quizzes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+  margin-top: calc(var(--section-gap) - var(--stack-gap));
+  scroll-margin-top: 80px;
+}
+
+.public-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.public-head h1,
+.public-range {
+  margin: 0;
+}
+
+.public-range {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.topic-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.topic-chip {
+  --tone-a: var(--accent);
+  --tone-b: var(--accent-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-small);
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.topic-chip::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-inline-end: -2px;
+  border-radius: var(--radius-pill);
+  background: var(--tone-a);
+}
+
+.topic-chip:not([data-topic])::before {
+  display: none;
+}
+
+.topic-chip:hover {
+  border-color: var(--tone-a);
+}
+
+.topic-chip[aria-pressed='true'] {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--tone-a), var(--tone-b));
+  color: var(--accent-text);
+}
+
+.topic-chip[aria-pressed='true']::before {
+  background: var(--accent-text);
+}
+
+.topic-count {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.topic-chip[aria-pressed='true'] .topic-count {
+  background: var(--cover-glow);
+  color: var(--accent-text);
+}
+
+.empty-list {
+  padding: var(--space-8) 0;
+  text-align: center;
+}
+
+.quiz-list[aria-busy='true'] {
+  opacity: 0.6;
+  transition: opacity var(--transition);
+}
+
+/* The card's colour says the topic, the chip names it. It sits as far in from the cover's edge as the
+   words under the cover are from the card's. */
+.quiz-topic {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline-start: var(--space-4);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--tone-a);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-button);
+}
+
+/* At least 272px a card: three across the wide page, where four would not fit. */
+.quiz-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(272px, 100%), 1fr));
+  gap: var(--stack-gap);
+}
+
+.quiz-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.quiz-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-2px);
+}
+
+.quiz-card:has(.quiz-title:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.quiz-card[data-topic='general'],
+.topic-chip[data-topic='general'] {
+  --tone-a: var(--topic-general-a);
+  --tone-b: var(--topic-general-b);
+}
+
+.quiz-card[data-topic='math'],
+.topic-chip[data-topic='math'] {
+  --tone-a: var(--topic-math-a);
+  --tone-b: var(--topic-math-b);
+}
+
+.quiz-card[data-topic='science'],
+.topic-chip[data-topic='science'] {
+  --tone-a: var(--topic-science-a);
+  --tone-b: var(--topic-science-b);
+}
+
+.quiz-card[data-topic='geography'],
+.topic-chip[data-topic='geography'] {
+  --tone-a: var(--topic-geography-a);
+  --tone-b: var(--topic-geography-b);
+}
+
+.quiz-card[data-topic='history'],
+.topic-chip[data-topic='history'] {
+  --tone-a: var(--topic-history-a);
+  --tone-b: var(--topic-history-b);
+}
+
+.quiz-card[data-topic='languages'],
+.topic-chip[data-topic='languages'] {
+  --tone-a: var(--topic-languages-a);
+  --tone-b: var(--topic-languages-b);
+}
+
+.quiz-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--tone-a) 8%, var(--surface));
+}
+
+/* A question's image is a diagram as often as a photo: shown whole, never cropped. */
+.quiz-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3);
+  object-fit: contain;
+  transition: transform 200ms ease;
+}
+
+.quiz-card:hover .quiz-cover-image {
+  transform: scale(1.03);
+}
+
+.quiz-cover:has(.quiz-cover-art) {
+  border-bottom-color: transparent;
+  background:
+    radial-gradient(circle at 85% 15%, var(--cover-glow) 0 18%, transparent 19%),
+    radial-gradient(circle at 10% 95%, var(--cover-glow) 0 24%, transparent 25%),
+    linear-gradient(135deg, var(--tone-a), var(--tone-b));
+}
+
+.quiz-cover-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-card);
+  background: var(--cover-glow);
+  color: var(--accent-text);
+  transition: transform 200ms ease;
+}
+
+.quiz-card:hover .quiz-cover-art {
+  transform: rotate(-4deg) scale(1.05);
+}
+
+.quiz-cover-chip {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline-end: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-button);
+}
+
+.quiz-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+}
+
+.quiz-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.quiz-title:focus-visible {
+  outline: none;
+}
+
+/* The whole card opens the quiz: the title's button reaches over it. */
+.quiz-title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.quiz-card:hover .quiz-title {
+  color: var(--accent);
+}
+
+.quiz-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* The details sit at the bottom, so the cards of a row line them up. */
+.quiz-meta {
+  margin: auto 0 0;
+  padding-top: var(--space-2);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 520px) {
+  .join-banner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .join-icon {
+    width: var(--control-height);
+    height: var(--control-height);
+  }
+
+  .quiz-card {
+    flex-direction: row;
+  }
+
+  .quiz-cover {
+    flex: none;
+    width: 104px;
+    aspect-ratio: auto;
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--line);
+  }
+
+  .quiz-cover-image {
+    position: absolute;
+    inset: 0;
+    padding: var(--space-2);
+  }
+
+  .quiz-cover-art {
+    width: 56px;
+    height: 56px;
+  }
+
+  .quiz-cover-art svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .quiz-cover-chip {
+    top: auto;
+    bottom: var(--space-2);
+    inset-inline-end: auto;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    padding: 2px var(--space-2);
+    font-size: 0.75rem;
+  }
+
+  .quiz-card-body {
+    padding: var(--space-3);
+  }
+
+  .quiz-title {
+    font-size: 1rem;
+  }
+
+  .quiz-description {
+    -webkit-line-clamp: 1;
+    font-size: 0.875rem;
+  }
+
+  .quiz-topic {
+    top: var(--space-2);
+    inset-inline-start: var(--space-2);
+    max-width: calc(100% - 2 * var(--space-2));
+    overflow: hidden;
+    padding: 2px var(--space-2);
+    font-size: 0.6875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* One row of topics that scrolls sideways, rather than three rows above the first quiz. It reaches to
+     the screen's edges, and its padding (room for a chip's focus ring, which the scroller would clip)
+     is taken back by the margins, so the row is spaced like any other. */
+  .topic-filter {
+    flex-wrap: nowrap;
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--page-gutter));
+    padding: var(--space-2) var(--page-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .topic-chip {
+    flex: none;
+  }
+}

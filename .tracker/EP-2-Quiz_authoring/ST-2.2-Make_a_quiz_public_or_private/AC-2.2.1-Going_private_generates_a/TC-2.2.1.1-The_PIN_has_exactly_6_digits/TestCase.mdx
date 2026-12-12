@@ -1,0 +1,11 @@
+## Steps
+
+1. `PUT /quizzes/:id` with `visibility: "private"` → the response's `pin` matches `^\d{6}$`
+
+## Expected result
+
+The response's `pin` matches `^\d{6}$`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.2.1.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

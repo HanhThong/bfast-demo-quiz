@@ -1,0 +1,12 @@
+## Steps
+
+1. A creates a quiz
+2. B signs in, `GET /quizzes/:id/attempts` → 403 `NOT_OWNER`
+
+## Expected result
+
+403 `NOT_OWNER`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.6.2.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

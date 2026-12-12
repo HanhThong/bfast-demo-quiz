@@ -1,0 +1,12 @@
+## Steps
+
+1. Create 50 private quizzes → 50 different PINs
+2. the `quizzes.pin` column has a unique index
+
+## Expected result
+
+The `quizzes.pin` column has a unique index
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.2.1.2 "` in `services/api` (an end-to-end test calling the API over HTTP).

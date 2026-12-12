@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-3.1.5.1
+title: GET /quizzes gives each quiz the first question's image as its preview
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-12-05T09:00:00.000Z
+updatedAt: 2026-12-05T09:40:00.000Z

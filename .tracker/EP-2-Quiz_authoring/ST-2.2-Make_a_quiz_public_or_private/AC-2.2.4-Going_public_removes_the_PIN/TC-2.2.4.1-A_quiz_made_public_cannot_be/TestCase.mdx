@@ -1,0 +1,13 @@
+## Steps
+
+1. A private quiz with PIN A
+2. make it public → `pin: null`
+3. join with A → 404 `PIN_INVALID`
+
+## Expected result
+
+404 `PIN_INVALID`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.2.4.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

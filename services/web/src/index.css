@@ -1,0 +1,547 @@
+:root {
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --text: #1d1f33;
+  --muted: #5b5f7a;
+  --line: #dcdeeb;
+  --accent: #4338ca;
+  --accent-strong: #3730a3;
+  --accent-soft: #e8e7fb;
+  --accent-soft-strong: #d9d7f7;
+  --line-strong: #c4c7da;
+  --surface-soft: #f8f8fc;
+  --accent-text: #ffffff;
+  --right: #157347;
+  --right-soft: #e3f4ea;
+  --wrong: #b4232c;
+  --wrong-soft: #fbe7e8;
+  --warning: #8a5a00;
+  --warning-soft: #fff1d0;
+  --wrong-text: #ffffff;
+  --overlay: rgb(20 22 50 / 45%);
+
+  /* Each topic's colours: a quiz card's cover (a gradient from -a to -b, white on top) and its chip. */
+  --topic-general-a: #4338ca;
+  --topic-general-b: #7c73e6;
+  --topic-math-a: #6d28d9;
+  --topic-math-b: #a78bfa;
+  --topic-science-a: #0f766e;
+  --topic-science-b: #2bb3a3;
+  --topic-geography-a: #0369a1;
+  --topic-geography-b: #38a9e0;
+  --topic-history-a: #b45309;
+  --topic-history-b: #f0a33a;
+  --topic-languages-a: #be185d;
+  --topic-languages-b: #f06fa0;
+  --cover-glow: rgb(255 255 255 / 16%);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+
+  /* Corners: controls and notices, cards and popups, read-only labels. Nothing else. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  /* Heights: every single-line input, select, button and icon button; the large one for the home page's
+     PIN only; the small one for compact controls (.button.small, the formatting toolbar, chips, the avatar). */
+  --control-height: 40px;
+  --control-height-large: 52px;
+  --control-height-small: 32px;
+  --control-padding-x: 12px;
+
+  /* Between the fields of a form, and between a label and its field (or a hint or error under it). */
+  --form-gap: 16px;
+  --label-gap: 4px;
+
+  /* Spacing: every gap, padding and margin is one of these steps of a 4 px grid... */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* ...and these say what a step is for. The page: its side padding (the bar's too, so the two line
+     up), the space under the bar and at the foot. */
+  --page-gutter: var(--space-4);
+  --page-top: var(--space-8);
+  --page-bottom: var(--space-12);
+  /* Between a page's sections, and between the parts of a card (a head, a form, a footer). */
+  --section-gap: var(--space-6);
+  /* Between the cards of a list or a grid, and the blocks of a page's stack. */
+  --stack-gap: var(--space-4);
+  /* Inside every card; the sign-in card's two halves have the large one. */
+  --card-padding: var(--space-6);
+  --card-padding-large: var(--space-8);
+  /* A heading and the line under it (a subtitle, the quiz's name). */
+  --title-gap: var(--space-2);
+  /* A row of buttons: between them, and above them. */
+  --actions-gap: var(--space-2);
+
+  --heading-size: 1.5rem;
+
+  /* A question's formatted text: the three sizes besides normal (docs/api.md). */
+  --text-size-small: 0.875em;
+  --text-size-large: 1.25em;
+  --text-size-xlarge: 1.5em;
+
+  /* Page widths (the content, without the gutters): every screen, the home page and the "My quizzes"
+     dashboard, and the sign-in card. */
+  --page-width: 760px;
+  --page-width-wide: 1120px;
+  --page-width-auth: 960px;
+
+  /* The sign-in screen's branded side. */
+  --brand-panel: linear-gradient(150deg, var(--accent-strong), var(--accent) 45%, var(--topic-general-b));
+  --brand-panel-text: color-mix(in srgb, var(--accent-text) 82%, transparent);
+
+  --shadow: 0 1px 2px rgb(20 22 50 / 6%), 0 4px 16px rgb(20 22 50 / 5%);
+  --shadow-bar: 0 1px 2px rgb(20 22 50 / 4%);
+  --shadow-raised: 0 1px 2px rgb(20 22 50 / 8%), 0 8px 24px rgb(20 22 50 / 10%);
+  --shadow-button: 0 1px 2px rgb(20 22 50 / 12%);
+  --transition: 120ms ease;
+  --shadow-popup: 0 12px 40px rgb(20 22 50 / 25%);
+
+  color-scheme: light;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-digits: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* Japanese reads better a little looser, and never breaks a word mid-way. */
+:lang(ja) {
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: var(--heading-size);
+}
+
+h2 {
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0 0 var(--space-2);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app {
+  /* The bar above takes the same width, so the two share their edges. */
+  --page-max: var(--page-width);
+  min-height: 100vh;
+}
+
+.app:has(> .main > .home),
+.app:has(> .main > .dashboard) {
+  --page-max: var(--page-width-wide);
+}
+
+.app:has(> .main > .auth) {
+  --page-max: var(--page-width-auth);
+}
+
+/* The page's width and gutters, so the bar's contents line up with the page below on every screen. */
+.app-header-inner,
+.main {
+  max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+
+.main {
+  padding-block: var(--page-top) var(--page-bottom);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--card-padding);
+}
+
+/* The card's padding is its whole edge: a paragraph's own margin never adds to it. */
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.section-head h1 {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: var(--label-gap) 0 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+
+.button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.button.secondary {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.button.secondary:hover:not(:disabled) {
+  background: var(--accent-soft-strong);
+}
+
+.button.ghost {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.button.ghost:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+
+.button.danger {
+  color: var(--wrong);
+}
+
+.button.ghost.danger:hover:not(:disabled) {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+
+.button.danger-fill {
+  background: var(--wrong);
+  color: var(--wrong-text);
+}
+
+.button.small {
+  min-height: var(--control-height-small);
+  padding: 0 var(--control-padding-x);
+  font-size: 0.875rem;
+}
+
+.button.back {
+  align-self: flex-start;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.icon-button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+
+/* A quiet action beside a field. */
+.icon-button.ghost-icon {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.icon-button.ghost-icon:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.icon-button.danger:hover:not(:disabled) {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* A row of buttons. What is above it says how far: a card's footer, a popup's foot. */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--actions-gap);
+}
+
+.row-actions.end {
+  justify-content: flex-end;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+}
+
+/* Fields stacked straight inside a card, with no .form around them, are spaced like a form's. */
+.card > .field + .field {
+  margin-top: var(--form-gap);
+}
+
+/* A hint or an error under a field sits as far below it as the label sits above it: the field's own
+   gap is that distance. */
+.field > .hint,
+.field > .field-error {
+  margin-top: 0;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+/* The editor's answer inputs sit in no .field, so they are named beside it. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+/* The height is the token's, never padding plus line height: a larger font keeps the field 40 px. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.option-editor input[type='text'] {
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+}
+
+/* Two lines to start. */
+.field textarea {
+  display: block;
+  min-height: max(var(--control-height), calc(2lh + 18px));
+  padding: var(--space-2) var(--control-padding-x);
+  resize: vertical;
+}
+
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+
+.field input:not([type='checkbox'], [type='radio']):hover,
+.field textarea:hover,
+.option-editor input[type='text']:hover {
+  border-color: var(--line-strong);
+}
+
+/* In place of the page-wide focus outline. */
+.field input:not([type='checkbox'], [type='radio']):focus-visible,
+.field textarea:focus-visible,
+.option-editor input[type='text']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+/* Wrong stays red under the pointer: as specific as the hover rule above, and later, so it wins. */
+.field input:not([type='checkbox'], [type='radio'])[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.field textarea[aria-invalid='true']:hover {
+  border-color: var(--wrong);
+}
+
+.short-input {
+  max-width: 10rem;
+}
+
+/* A segmented control: the track is a panel, so it takes a card's corner. */
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+}
+
+.tabs [role='tab'] {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.tabs [role='tab']:hover {
+  color: var(--text);
+}
+
+.tabs [role='tab'][aria-selected='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-button);
+}
+
+/* Drawn alike by several screens. */
+
+.quiz-title-line {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.question-number {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.question-text {
+  font-size: 1.05rem;
+}
+
+.submit-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.submit-bar > p {
+  margin: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  /* A phone: the page closer to the bar, every card (the sign-in card's halves too) as far in from its
+     edge as the page is from the screen's, and a little less between sections. */
+  :root {
+    --page-top: var(--space-4);
+    --section-gap: var(--space-5);
+    --card-padding: var(--space-4);
+    --card-padding-large: var(--space-4);
+  }
+}

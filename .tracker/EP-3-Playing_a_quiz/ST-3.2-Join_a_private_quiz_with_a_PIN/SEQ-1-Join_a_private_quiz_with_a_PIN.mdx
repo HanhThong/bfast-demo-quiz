@@ -1,0 +1,39 @@
+---
+title: Join a private quiz with a PIN
+style: sequence-diagram
+createdBy: Demo User
+createdAt: 2026-11-18T10:31:00.000Z
+updatedAt: 2026-11-18T10:31:00.000Z
+---
+
+The PIN is a private quiz's password. Join trades the PIN for a short-lived ticket (`joinToken`); every later call carries it, so a private quiz's id alone does not open it.
+
+```mermaid
+sequenceDiagram
+    actor S as Student
+    participant W as Web
+    participant A as API
+    participant DB as Postgres
+
+    S->>W: Type the PIN on the home page
+    W->>W: 6 digits? (Join stays disabled until then)
+    W->>A: POST /quizzes/join { pin }
+    A->>A: Trim spaces; has this client failed 5 times?
+    alt Locked
+        A-->>W: 429 PIN_LOCKED
+    else
+        A->>DB: SELECT quiz WHERE pin = $1 AND visibility = 'private'
+        alt No quiz
+            A-->>W: 404 PIN_INVALID (one more failure counted)
+            W-->>S: "Wrong PIN"
+        else Found
+            A-->>W: 200 { quizId, joinToken }
+            W->>A: GET /quizzes/:id (X-Join-Token: …)
+            A-->>W: 200 preview (no questions yet)
+            S->>W: Type a name, press Start
+            W->>A: POST /quizzes/:id/attempts { name, joinToken }
+            A->>DB: INSERT attempt
+            A-->>W: 201 { attemptId, deadline }
+        end
+    end
+```

@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-3.3.1.3.1
+title: A player gets the questions only with the attempt
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-12-06T12:00:00.000Z
+updatedAt: 2026-12-06T13:30:00.000Z

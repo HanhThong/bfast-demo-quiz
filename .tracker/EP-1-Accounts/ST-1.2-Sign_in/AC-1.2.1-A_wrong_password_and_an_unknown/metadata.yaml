@@ -1,0 +1,8 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: AC-1.2.1
+title: A wrong password and an unknown email give the same error
+status: done
+createdBy: Demo User
+createdAt: 2026-11-16T03:21:00.000Z
+updatedAt: 2026-11-17T20:42:00.000Z

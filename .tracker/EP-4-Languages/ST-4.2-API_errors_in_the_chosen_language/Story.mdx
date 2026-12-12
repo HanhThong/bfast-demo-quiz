@@ -1,0 +1,12 @@
+**As a** player
+**I want** error messages in the language I am using
+**So that** I know what I got wrong.
+
+## Behaviour
+
+- A wrong PIN is reported in the chosen language
+- An unknown error code shows a generic message, never the code
+
+## Notes
+
+The API sends only a code (`PIN_INVALID`…); the web translates it with the key `errors.<CODE>`.

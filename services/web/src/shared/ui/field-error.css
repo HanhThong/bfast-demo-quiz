@@ -1,0 +1,24 @@
+.field-error,
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--label-gap) 0 0;
+  color: var(--wrong);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* A notice of its own: the gap of whatever holds it is its distance. */
+.form-error {
+  margin: 0;
+  padding: var(--space-2) var(--control-padding-x);
+  border-radius: var(--radius-control);
+  background: var(--wrong-soft);
+}
+
+.field-error svg,
+.form-error svg {
+  flex: none;
+  margin-top: 2px; /* optical: centres the icon on the first line */
+}

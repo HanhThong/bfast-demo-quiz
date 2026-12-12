@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-2.2.1.2
+title: 50 private quizzes never share a PIN
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T05:57:00.000Z
+updatedAt: 2026-11-17T22:40:00.000Z

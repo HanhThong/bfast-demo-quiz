@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-12-12T11:11:27.115Z",
+  "finishedAt": "2026-12-12T11:11:28.438Z",
+  "outcome": "passed",
+  "exitCode": 0,
+  "author": "Demo User",
+  "command": "pnpm e2e -t \"TC-3.2.4.1 \"",
+  "evidencePattern": "e2e/evidence/**/TC-3.2.4.1.*",
+  "files": [],
+  "outputTruncated": false,
+  "warnings": []
+}

@@ -1,0 +1,12 @@
+**As a** student without an account
+**I want** to type just my name to play, and not type it again once I am signed in
+**So that** my teacher knows which attempt is mine.
+
+## Behaviour
+
+- A guest types a name of 2–32 characters before starting
+- A signed-in player is not asked for a name and plays under the account's
+
+## Notes
+
+`POST /quizzes/:id/attempts` takes `name` when there is no token.

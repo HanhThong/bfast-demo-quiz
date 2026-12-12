@@ -1,0 +1,41 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--page-gutter);
+  background: var(--overlay);
+}
+
+.popup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+  width: min(440px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-popup);
+  padding: var(--card-padding);
+}
+
+.popup > p {
+  margin: 0;
+}
+
+.popup > .row-actions {
+  margin-top: calc(var(--section-gap) - var(--stack-gap));
+}
+
+.popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.popup-head h2 {
+  margin: 0;
+}

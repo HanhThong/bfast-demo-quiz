@@ -1,0 +1,14 @@
+## Steps
+
+1. Create a public history quiz and a public maths quiz
+2. `GET /quizzes?topic=history&pageSize=48`
+3. `GET /quizzes?topic=Maths`
+
+## Expected result
+
+The history quiz is listed and the maths quiz is not; every item's `topic` is `history`; `topics` lists all six
+topics in order, history's count equal to `total`. An unknown topic answers `400 VALIDATION`.
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-3.5.2.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

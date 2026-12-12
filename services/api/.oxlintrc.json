@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": {
+    "node": true,
+    "es2024": true
+  },
+  "rules": {
+    "oxc/no-async-endpoint-handlers": "off",
+    "typescript/no-extraneous-class": "off"
+  },
+  "ignorePatterns": [
+    "dist",
+    "coverage"
+  ]
+}

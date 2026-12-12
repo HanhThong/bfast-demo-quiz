@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-2.7.5.1
+title: Past 300 images an upload is refused, leftovers cleared
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-12-06T14:30:00.000Z
+updatedAt: 2026-12-06T15:00:00.000Z

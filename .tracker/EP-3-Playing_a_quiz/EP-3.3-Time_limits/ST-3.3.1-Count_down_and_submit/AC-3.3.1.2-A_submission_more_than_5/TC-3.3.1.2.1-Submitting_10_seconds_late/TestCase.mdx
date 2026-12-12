@@ -1,0 +1,14 @@
+## Steps
+
+1. Open an attempt on a quiz with a 30-second limit
+2. Move the attempt 40 seconds into the past in the database (its `started_at` and `deadline`), so the deadline
+   was 10 seconds ago
+3. Submit → 409 `TIME_UP`
+
+## Expected result
+
+409 `TIME_UP`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-3.3.1.2.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

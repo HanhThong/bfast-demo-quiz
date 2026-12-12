@@ -1,0 +1,13 @@
+## Steps
+
+1. A quiz submitted by Ann, Ben and Cal
+2. `GET /quizzes/:id/attempts?pageSize=2` → 2 takers, `total: 3`; `&page=2` → the third
+3. `pageSize=101` → 400 `VALIDATION`
+
+## Expected result
+
+Every taker comes back across the pages, never more than 100 at once
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.6.1.3 "` in `services/api` (an end-to-end test calling the API over HTTP).

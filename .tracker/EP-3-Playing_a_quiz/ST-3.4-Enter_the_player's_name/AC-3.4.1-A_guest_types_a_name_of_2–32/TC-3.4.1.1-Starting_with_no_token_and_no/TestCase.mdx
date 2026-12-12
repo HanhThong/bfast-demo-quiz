@@ -1,0 +1,12 @@
+## Steps
+
+1. `POST /quizzes/:id/attempts` with no token and no `name` in the body → 400 `NAME_REQUIRED`
+2. the `attempts` table has no new row
+
+## Expected result
+
+The `attempts` table has no new row
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-3.4.1.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

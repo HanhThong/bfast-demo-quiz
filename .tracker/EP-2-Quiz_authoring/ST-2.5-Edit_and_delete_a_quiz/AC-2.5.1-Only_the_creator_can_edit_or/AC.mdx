@@ -1,0 +1,3 @@
+**Given** a quiz of user A
+**When** user B, or someone not signed in, edits or deletes it
+**Then** it is refused (403 `NOT_OWNER`, 401 `UNAUTHENTICATED`) and the quiz stays as it was

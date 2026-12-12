@@ -1,0 +1,12 @@
+## Steps
+
+1. `POST /quizzes` with a question whose `content` has bold, italic, underline and `size: "large"` runs
+2. `GET /quizzes/:id` as the owner → the same `content`, and `text` is its plain text
+
+## Expected result
+
+The same `content`, and `text` is its plain text
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.7.1.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

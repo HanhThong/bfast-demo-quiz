@@ -1,0 +1,108 @@
+/* The question text: a toolbar over a contentEditable, in one box like a textarea. */
+
+.rich-editor {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.rich-editor:hover {
+  border-color: var(--line-strong);
+}
+
+.rich-editor:has(.rich-input:focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.rich-editor:has(.rich-input[aria-invalid='true']) {
+  border-color: var(--wrong);
+}
+
+.rich-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
+  background: var(--surface-soft);
+}
+
+.format-button {
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  border-color: transparent;
+  background: transparent;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.format-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-soft);
+}
+
+.format-button[aria-pressed='true'],
+.format-button[aria-pressed='true']:hover {
+  border-color: transparent;
+  background: var(--accent-soft-strong);
+  color: var(--accent);
+}
+
+.field .rich-toolbar select {
+  width: auto;
+  min-width: 8rem;
+  height: var(--control-height-small);
+  padding: 0 var(--space-2);
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.field .rich-toolbar select:hover {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.rich-toolbar .format-button + select {
+  border-inline-start: 1px solid var(--line);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.rich-input {
+  min-height: max(var(--control-height), calc(2lh + 2 * var(--space-3)));
+  padding: var(--space-3) var(--control-padding-x);
+  font-size: 1.05rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+}
+
+.rich-input:focus-visible {
+  outline: none;
+}
+
+/* The <font size> execCommand('fontSize') writes, drawn at RichText's sizes (the --text-size-* tokens). */
+.rich-input font[size='1'],
+.rich-input font[size='2'] {
+  font-size: var(--text-size-small);
+}
+
+.rich-input font[size='3'] {
+  font-size: 1em;
+}
+
+.rich-input font[size='4'],
+.rich-input font[size='5'] {
+  font-size: var(--text-size-large);
+}
+
+.rich-input font[size='6'],
+.rich-input font[size='7'] {
+  font-size: var(--text-size-xlarge);
+}

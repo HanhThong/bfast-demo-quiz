@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/player-name.spec.ts:19:1 › TC-3.4.2.1 Signed in, question 1 shows at once and the result shows the account's name (1.9s)
+
+  1 passed (2.9s)

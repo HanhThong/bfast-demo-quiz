@@ -1,0 +1,15 @@
+$ vitest run --config vitest.e2e.config.ts -t 'TC-2.6.1.1 '
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+
+ ↓ tests/e2e/accounts.spec.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/play.spec.ts (16 tests | 16 skipped)
+ ↓ tests/e2e/images.spec.ts (8 tests | 8 skipped)
+ ✓ tests/e2e/quizzes.spec.ts (20 tests | 19 skipped) 2466ms
+     ✓ TC-2.6.1.1 Two submitted attempts are both listed, newest first  2464ms
+
+ Test Files  1 passed | 3 skipped (4)
+      Tests  1 passed | 52 skipped (53)
+   Start at  18:11:15
+   Duration  2.81s (transform 139ms, setup 0ms, import 378ms, tests 2.47s, environment 1ms)
+

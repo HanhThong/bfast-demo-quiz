@@ -1,0 +1,11 @@
+## Steps
+
+1. `POST /quizzes` with `title: "   "` → 400 `TITLE_REQUIRED`
+
+## Expected result
+
+400 `TITLE_REQUIRED`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.1.1.2 "` in `services/api` (an end-to-end test calling the API over HTTP).

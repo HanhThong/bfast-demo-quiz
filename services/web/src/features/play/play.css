@@ -1,0 +1,402 @@
+.quiz-head h1 {
+  margin-bottom: var(--title-gap);
+}
+
+.card.play-start {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The name step wears its topic's colours, like the quiz's card on the home page; mapped again here,
+   since that mapping is home.css's. */
+.play-start[data-topic='general'] {
+  --tone-a: var(--topic-general-a);
+  --tone-b: var(--topic-general-b);
+}
+
+.play-start[data-topic='math'] {
+  --tone-a: var(--topic-math-a);
+  --tone-b: var(--topic-math-b);
+}
+
+.play-start[data-topic='science'] {
+  --tone-a: var(--topic-science-a);
+  --tone-b: var(--topic-science-b);
+}
+
+.play-start[data-topic='geography'] {
+  --tone-a: var(--topic-geography-a);
+  --tone-b: var(--topic-geography-b);
+}
+
+.play-start[data-topic='history'] {
+  --tone-a: var(--topic-history-a);
+  --tone-b: var(--topic-history-b);
+}
+
+.play-start[data-topic='languages'] {
+  --tone-a: var(--topic-languages-a);
+  --tone-b: var(--topic-languages-b);
+}
+
+.play-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 184px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--tone-a) 8%, var(--surface));
+}
+
+.play-cover:has(.play-cover-art) {
+  border-bottom-color: transparent;
+  background:
+    radial-gradient(circle at 88% 12%, var(--cover-glow) 0 16%, transparent 16.5%),
+    radial-gradient(circle at 6% 110%, var(--cover-glow) 0 22%, transparent 22.5%),
+    linear-gradient(135deg, var(--tone-a), var(--tone-b));
+}
+
+.play-cover-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  border-radius: var(--radius-card);
+  background: var(--cover-glow);
+  color: var(--accent-text);
+}
+
+/* A question's image is a diagram as often as a photo: shown whole, never cropped. */
+.play-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  object-fit: contain;
+}
+
+.play-topic {
+  position: absolute;
+  top: var(--card-padding);
+  inset-inline-start: var(--card-padding);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--tone-a);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-button);
+}
+
+.play-cover-chip {
+  position: absolute;
+  top: var(--card-padding);
+  inset-inline-end: var(--card-padding);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-button);
+}
+
+.play-start-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding: var(--card-padding);
+}
+
+.play-start-body:empty {
+  display: none;
+}
+
+.play-start .quiz-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.0625rem;
+}
+
+.play-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.play-fact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'icon label'
+    'icon value';
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+
+.play-fact-icon {
+  grid-area: icon;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--tone-a) 12%, var(--surface));
+  color: var(--tone-a);
+}
+
+.play-fact-label {
+  grid-area: label;
+  align-self: end;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.play-fact-value {
+  grid-area: value;
+  align-self: start;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.play-how h2 {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.play-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: play-step;
+}
+
+.play-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  counter-increment: play-step;
+}
+
+.play-steps li::before {
+  content: counter(play-step);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--tone-a);
+  color: var(--accent-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* The field's own box steps aside (display: contents) so its label, input and hint join this grid,
+   whose rows are a field's gap apart. */
+.play-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--label-gap) var(--space-3);
+  padding: var(--card-padding);
+  border-top: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+
+.play-form .field {
+  display: contents;
+}
+
+.play-form .field > * {
+  grid-column: 1 / -1;
+}
+
+.play-form .field input {
+  grid-column: 1;
+}
+
+.play-form .form-error {
+  grid-column: 1 / -1;
+  margin-top: calc(var(--form-gap) - var(--label-gap));
+}
+
+.button.play-start-button {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 128px;
+}
+
+.question {
+  margin: 0;
+  min-width: 0;
+}
+
+.question legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+
+.question legend + * {
+  clear: both;
+}
+
+/* The answers below have a gap of their own. */
+.question .question-image {
+  margin-bottom: 0;
+}
+
+.options {
+  clear: both;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--control-padding-x);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.option {
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.option:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+
+.option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.option input {
+  flex: none;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown.urgent {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+@media (max-width: 520px) {
+  .play-cover {
+    height: 136px;
+  }
+
+  .play-cover-art {
+    width: 80px;
+    height: 80px;
+  }
+
+  .play-cover-art svg {
+    width: 44px;
+    height: 44px;
+  }
+
+  .play-facts {
+    gap: var(--space-2);
+  }
+
+  .play-fact {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'icon'
+      'value'
+      'label';
+    align-content: start;
+    justify-items: center;
+    row-gap: var(--space-1);
+    padding: var(--space-3) var(--space-2);
+    text-align: center;
+  }
+
+  .play-fact-value {
+    font-size: 1rem;
+  }
+
+  .play-fact-icon {
+    width: var(--control-height-small);
+    height: var(--control-height-small);
+    margin-bottom: var(--space-1);
+  }
+
+  .play-fact-label {
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+  }
+
+  .play-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .play-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .button.play-start-button {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: calc(var(--form-gap) - var(--label-gap));
+  }
+}

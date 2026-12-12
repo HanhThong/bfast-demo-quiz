@@ -1,0 +1,3 @@
+**Given** the registration form
+**When** the password is shorter than 8 characters, or has no letter, or has no digit
+**Then** the web shows the error under the password field and the API refuses it too (`PASSWORD_TOO_SHORT`, `PASSWORD_NEEDS_DIGIT`, `PASSWORD_NEEDS_LETTER`)

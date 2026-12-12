@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/play-public-quiz.spec.ts:57:1 › TC-3.1.5.2 A public quiz's card shows its first question's image, or a cover when it has none (1.3s)
+
+  1 passed (2.3s)

@@ -1,0 +1,11 @@
+## Steps
+
+1. Create one public and one private quiz → `GET /quizzes` contains the public quiz's id and not the private one's
+
+## Expected result
+
+`GET /quizzes` contains the public quiz's id and not the private one's
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.2.2.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

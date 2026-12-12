@@ -1,0 +1,13 @@
+## Steps
+
+1. A private quiz; join it with its PIN → a join token that opens it (`GET /quizzes/:id` with `X-Join-Token`)
+2. the creator changes the PIN
+3. the same token → `GET /quizzes/:id` and `POST /quizzes/:id/attempts` both answer 404 `QUIZ_NOT_FOUND`
+
+## Expected result
+
+A new PIN ends what the old one gave, not only the old PIN itself
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.2.3.2 "` in `services/api` (an end-to-end test calling the API over HTTP).

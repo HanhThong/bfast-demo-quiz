@@ -1,0 +1,14 @@
+## Steps
+
+1. `POST /quizzes` with a 120-character title → 201; with 121 characters → 400 `TITLE_TOO_LONG`
+2. a 1001-character description → 400 `DESCRIPTION_TOO_LONG`
+3. a 201-character answer on question 2 → 400 `OPTION_TOO_LONG` with `question: 2`
+4. 100 questions → 201; 101 questions → 400 `TOO_MANY_QUESTIONS`
+
+## Expected result
+
+Each over-long quiz is refused with its code, and the quizzes at the limit are saved
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.1.5.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

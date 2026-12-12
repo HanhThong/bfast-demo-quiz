@@ -1,0 +1,8 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: AC-3.2.4
+title: A private quiz cannot be opened by its id without the PIN
+status: done
+createdBy: Demo User
+createdAt: 2026-11-16T04:42:00.000Z
+updatedAt: 2026-11-17T21:47:00.000Z

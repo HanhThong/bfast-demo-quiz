@@ -1,0 +1,259 @@
+.result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--section-gap) var(--space-8);
+}
+
+.score-ring {
+  --ring: 10px;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 148px;
+  height: 148px;
+  border-radius: var(--radius-pill);
+  background:
+    radial-gradient(closest-side, var(--surface) calc(100% - var(--ring)), transparent calc(100% - var(--ring) + 1px)),
+    conic-gradient(var(--right) calc(var(--score) * 1%), var(--line) 0);
+}
+
+.score {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-percent {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-summary {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--title-gap);
+  min-width: 0;
+}
+
+.result-summary h1,
+.result-summary p {
+  margin: 0;
+}
+
+.result-verdict {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.result-player {
+  color: var(--text);
+}
+
+.result-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.tally {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.tally.right {
+  background: var(--right-soft);
+  color: var(--right);
+}
+
+.tally:not(.right) {
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.result-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.result-dots .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+}
+
+.result-dots .dot.right {
+  background: var(--right);
+}
+
+.result-dots .dot.wrong {
+  box-shadow: inset 0 0 0 2px var(--wrong);
+  opacity: 0.7;
+}
+
+.badge.warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.result-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+
+/* No coloured edge: the small mark says how it went. */
+.result-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.result-item-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.result-item-head .question-number {
+  flex: 1;
+}
+
+.result-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+}
+
+.result-item.right .result-icon {
+  background: var(--right-soft);
+  color: var(--right);
+}
+
+.result-item.wrong .result-icon {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+
+.result-item .question-text {
+  font-size: 1.05rem;
+}
+
+.result-item .question-image {
+  /* A flex column would stretch it to the card's width and out of its proportions. */
+  align-self: center;
+  margin: 0;
+}
+
+.mark {
+  display: inline-block;
+  margin: 0;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.8125rem;
+}
+
+.mark.right {
+  background: var(--right-soft);
+  color: var(--right);
+}
+
+.mark.wrong {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+
+.result-answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+
+.answer-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.answer-line::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  transform: translateY(-1px);
+}
+
+.answer-line.yours.right::before {
+  background: var(--right);
+}
+
+.answer-line.yours.wrong {
+  color: var(--muted);
+}
+
+.answer-line.yours.wrong::before {
+  box-shadow: inset 0 0 0 2px var(--wrong);
+}
+
+.button.result-home {
+  align-self: center;
+  min-width: 14rem;
+  margin-top: calc(var(--section-gap) - var(--stack-gap));
+}
+
+@media (max-width: 520px) {
+  .result-head {
+    flex-direction: column;
+  }
+
+  /* In a column the flex basis would be a height: the summary takes only what it needs. */
+  .result-summary {
+    flex: none;
+    align-items: center;
+    text-align: center;
+  }
+
+  .result-tally,
+  .result-dots {
+    justify-content: center;
+  }
+
+  .button.result-home {
+    align-self: stretch;
+  }
+}

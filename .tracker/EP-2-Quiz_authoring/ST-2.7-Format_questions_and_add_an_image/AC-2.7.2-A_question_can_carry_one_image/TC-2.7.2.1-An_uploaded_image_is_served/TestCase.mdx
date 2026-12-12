@@ -1,0 +1,12 @@
+## Steps
+
+1. `POST /images` with a PNG → 201 `{ id }`
+2. `GET /images/:id` → 200, the same bytes, `Content-Type: image/png` and `X-Content-Type-Options: nosniff`
+
+## Expected result
+
+200, the same bytes, `Content-Type: image/png` and `X-Content-Type-Options: nosniff`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.7.2.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

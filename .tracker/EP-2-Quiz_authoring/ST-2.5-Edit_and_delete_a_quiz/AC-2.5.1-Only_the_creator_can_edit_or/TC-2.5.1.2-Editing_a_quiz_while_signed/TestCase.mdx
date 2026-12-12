@@ -1,0 +1,11 @@
+## Steps
+
+1. `PUT /quizzes/:id` with no token → 401 `UNAUTHENTICATED`
+
+## Expected result
+
+401 `UNAUTHENTICATED`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.5.1.2 "` in `services/api` (an end-to-end test calling the API over HTTP).

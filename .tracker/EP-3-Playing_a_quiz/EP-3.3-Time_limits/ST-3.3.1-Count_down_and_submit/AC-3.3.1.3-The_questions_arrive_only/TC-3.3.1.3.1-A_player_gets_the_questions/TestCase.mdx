@@ -1,0 +1,14 @@
+## Steps
+
+1. Create a quiz with a 30-second limit and two questions, one with two correct answers
+2. `GET /quizzes/:id` with no token → no `questions`; `questionCount: 2`, `multipleCount: 1`
+3. `POST /quizzes/:id/attempts` → the attempt's `quiz.questions` holds both questions and the deadline is set
+4. the owner's `GET /quizzes/:id` still holds the questions
+
+## Expected result
+
+The questions reach a player only in the attempt
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-3.3.1.3.1 "` in `services/api` (an end-to-end test calling the API over HTTP).

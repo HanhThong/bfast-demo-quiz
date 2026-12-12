@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-2.5.2.1
+title: Opening a deleted quiz answers 404
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T06:18:00.000Z
+updatedAt: 2026-11-17T23:22:00.000Z

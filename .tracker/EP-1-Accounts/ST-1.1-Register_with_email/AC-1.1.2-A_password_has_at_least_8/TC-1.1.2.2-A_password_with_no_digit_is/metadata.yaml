@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-1.1.2.2
+title: A password with no digit is refused
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T05:15:00.000Z
+updatedAt: 2026-11-17T21:16:00.000Z

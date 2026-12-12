@@ -1,0 +1,9 @@
+# BFAST ticket metadata — rewritten by the extension on every change.
+
+id: TC-1.1.2.1
+title: A 7-character password is refused
+status: done
+service: api
+createdBy: Demo User
+createdAt: 2026-11-16T05:12:00.000Z
+updatedAt: 2026-11-17T22:47:00.000Z

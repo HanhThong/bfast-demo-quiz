@@ -1,0 +1,73 @@
+---
+title: Quiz data model
+style: entity-relationship-diagram
+createdBy: Demo User
+createdAt: 2026-11-18T10:26:00.000Z
+updatedAt: 2026-11-18T10:26:00.000Z
+---
+
+Seven tables, every primary key a UUID. Deleting a quiz takes its questions, answers and every attempt with it (`ON DELETE CASCADE`). An image belongs to the user who uploaded it; a question points at one, and loses it (`ON DELETE SET NULL`) if the image goes.
+
+```mermaid
+erDiagram
+    users ||--o{ quizzes : "creates"
+    users |o--o{ attempts : "takes (none for a guest)"
+    quizzes ||--|{ questions : "contains"
+    questions ||--|{ options : "has 2–6"
+    quizzes ||--o{ attempts : "is taken in"
+    attempts ||--o{ attempt_answers : "picks"
+    options ||--o{ attempt_answers : "is picked in"
+    users ||--o{ images : "uploads"
+    images |o--o{ questions : "illustrates"
+
+    users {
+        uuid id PK
+        text email UK "stored lower-case"
+        text password_hash
+        text display_name "2–32 characters"
+    }
+    quizzes {
+        uuid id PK
+        uuid owner_id FK
+        text title
+        text visibility "public | private"
+        char pin UK "6 digits, null when public"
+        int time_limit_seconds "null = no limit"
+    }
+    questions {
+        uuid id PK
+        uuid quiz_id FK
+        int position
+        text text "plain text of content"
+        jsonb content "paragraphs of formatted runs"
+        uuid image_id FK "null = no image"
+    }
+    images {
+        uuid id PK
+        uuid owner_id FK
+        text content_type "png, jpeg, webp or gif"
+        bytea bytes "at most 2 MB"
+    }
+    options {
+        uuid id PK
+        uuid question_id FK
+        int position
+        text text
+        bool is_correct
+    }
+    attempts {
+        uuid id PK
+        uuid quiz_id FK
+        uuid user_id FK "null for a guest"
+        text name "the player's name"
+        timestamptz started_at
+        timestamptz deadline
+        timestamptz submitted_at "null until submitted"
+        int score
+    }
+    attempt_answers {
+        uuid attempt_id FK
+        uuid question_id FK
+        uuid option_id FK
+    }
+```

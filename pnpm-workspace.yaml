@@ -1,0 +1,15 @@
+packages:
+  - services/*
+  - e2e
+
+catalog:
+  typescript: ~7.0.2
+  vitest: ^4.1.2
+  '@vitest/coverage-v8': ^4.1.2
+  '@types/node': ^24.10.0
+
+# pnpm 12 refuses dependency build scripts unless they are named here.
+allowBuilds:
+  esbuild: true
+  # Swagger UI's usage telemetry: its install script only reports the download.
+  '@scarf/scarf': false

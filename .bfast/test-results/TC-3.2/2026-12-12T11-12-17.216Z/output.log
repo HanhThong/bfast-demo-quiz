@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/journeys.spec.ts:53:1 › TC-3.2 Journey: two players on one quiz each get their own score (2.3s)
+
+  1 passed (3.4s)

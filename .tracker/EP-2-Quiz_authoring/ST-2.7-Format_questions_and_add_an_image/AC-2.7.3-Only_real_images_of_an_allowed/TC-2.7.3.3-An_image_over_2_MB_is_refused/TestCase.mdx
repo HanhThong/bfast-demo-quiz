@@ -1,0 +1,11 @@
+## Steps
+
+1. `POST /images` with 2 MB + 1 byte starting with the PNG signature → 413 `IMAGE_TOO_LARGE`
+
+## Expected result
+
+413 `IMAGE_TOO_LARGE`
+
+## Runs with
+
+Service `api`: `pnpm e2e -t "TC-2.7.3.3 "` in `services/api` (an end-to-end test calling the API over HTTP).

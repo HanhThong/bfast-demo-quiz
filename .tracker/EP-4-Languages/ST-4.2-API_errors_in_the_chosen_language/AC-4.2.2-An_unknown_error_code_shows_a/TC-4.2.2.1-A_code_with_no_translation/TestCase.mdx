@@ -1,0 +1,12 @@
+## Steps
+
+1. `page.route` fakes `/quizzes/join` answering 400 `{ code: "SOMETHING_NEW" }`
+2. type a PIN → "Something went wrong, please try again" shows and the page does not contain `SOMETHING_NEW`
+
+## Expected result
+
+"Something went wrong, please try again" shows and the page does not contain `SOMETHING_NEW`
+
+## Runs with
+
+Playwright: `e2e/tests/`, the test whose name starts with `TC-4.2.2.1 `.
