@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import questions from CSV</title>
+<style>
+/* ===== Quick Quiz base: services/web/src/index.css, shared/ui/app-header.css, shared/ui/field-error.css ===== */
+:root {
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --text: #1d1f33;
+  --muted: #5b5f7a;
+  --line: #dcdeeb;
+  --accent: #4338ca;
+  --accent-strong: #3730a3;
+  --accent-soft: #e8e7fb;
+  --accent-soft-strong: #d9d7f7;
+  --line-strong: #c4c7da;
+  --surface-soft: #f8f8fc;
+  --accent-text: #ffffff;
+  --right: #157347;
+  --right-soft: #e3f4ea;
+  --wrong: #b4232c;
+  --wrong-soft: #fbe7e8;
+  --warning: #8a5a00;
+  --warning-soft: #fff1d0;
+  --wrong-text: #ffffff;
+  --overlay: rgb(20 22 50 / 45%);
+  /* Each topic's colours: a quiz card's cover (a gradient from -a to -b, white on top) and its chip. */
+  --topic-general-a: #4338ca;
+  --topic-general-b: #7c73e6;
+  --topic-math-a: #6d28d9;
+  --topic-math-b: #a78bfa;
+  --topic-science-a: #0f766e;
+  --topic-science-b: #2bb3a3;
+  --topic-geography-a: #0369a1;
+  --topic-geography-b: #38a9e0;
+  --topic-history-a: #b45309;
+  --topic-history-b: #f0a33a;
+  --topic-languages-a: #be185d;
+  --topic-languages-b: #f06fa0;
+  --cover-glow: rgb(255 255 255 / 16%);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Corners: controls and notices, cards and popups, read-only labels. Nothing else. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  /* Heights: every single-line input, select, button and icon button; the large one for the home page's
+     PIN only; the small one for compact controls (.button.small, the formatting toolbar, chips, the avatar). */
+  --control-height: 40px;
+  --control-height-large: 52px;
+  --control-height-small: 32px;
+  --control-padding-x: 12px;
+  /* Between the fields of a form, and between a label and its field (or a hint or error under it). */
+  --form-gap: 16px;
+  --label-gap: 4px;
+  /* Spacing: every gap, padding and margin is one of these steps of a 4 px grid... */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  /* ...and these say what a step is for. The page: its side padding (the bar's too, so the two line
+     up), the space under the bar and at the foot. */
+  --page-gutter: var(--space-4);
+  --page-top: var(--space-8);
+  --page-bottom: var(--space-12);
+  /* Between a page's sections, and between the parts of a card (a head, a form, a footer). */
+  --section-gap: var(--space-6);
+  /* Between the cards of a list or a grid, and the blocks of a page's stack. */
+  --stack-gap: var(--space-4);
+  /* Inside every card; the sign-in card's two halves have the large one. */
+  --card-padding: var(--space-6);
+  --card-padding-large: var(--space-8);
+  /* A heading and the line under it (a subtitle, the quiz's name). */
+  --title-gap: var(--space-2);
+  /* A row of buttons: between them, and above them. */
+  --actions-gap: var(--space-2);
+  --heading-size: 1.5rem;
+  /* A question's formatted text: the three sizes besides normal (docs/api.md). */
+  --text-size-small: 0.875em;
+  --text-size-large: 1.25em;
+  --text-size-xlarge: 1.5em;
+  /* Page widths (the content, without the gutters): every screen, the home page and the "My quizzes"
+     dashboard, and the sign-in card. */
+  --page-width: 760px;
+  --page-width-wide: 1120px;
+  --page-width-auth: 960px;
+  /* The sign-in screen's branded side. */
+  --brand-panel: linear-gradient(150deg, var(--accent-strong), var(--accent) 45%, var(--topic-general-b));
+  --brand-panel-text: color-mix(in srgb, var(--accent-text) 82%, transparent);
+  --shadow: 0 1px 2px rgb(20 22 50 / 6%), 0 4px 16px rgb(20 22 50 / 5%);
+  --shadow-bar: 0 1px 2px rgb(20 22 50 / 4%);
+  --shadow-raised: 0 1px 2px rgb(20 22 50 / 8%), 0 8px 24px rgb(20 22 50 / 10%);
+  --shadow-button: 0 1px 2px rgb(20 22 50 / 12%);
+  --transition: 120ms ease;
+  --shadow-popup: 0 12px 40px rgb(20 22 50 / 25%);
+  color-scheme: light;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-digits: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+/* Japanese reads better a little looser, and never breaks a word mid-way. */
+:lang(ja) {
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+}
+h1 {
+  font-size: var(--heading-size);
+}
+h2 {
+  font-size: 1.15rem;
+}
+p {
+  margin: 0 0 var(--space-2);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app {
+  /* The bar above takes the same width, so the two share their edges. */
+  --page-max: var(--page-width);
+  min-height: 100vh;
+}
+.app:has(> .main > .home),
+.app:has(> .main > .dashboard) {
+  --page-max: var(--page-width-wide);
+}
+.app:has(> .main > .auth) {
+  --page-max: var(--page-width-auth);
+}
+/* The page's width and gutters, so the bar's contents line up with the page below on every screen. */
+.app-header-inner,
+.main {
+  max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+.main {
+  padding-block: var(--page-top) var(--page-bottom);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--card-padding);
+}
+/* The card's padding is its whole edge: a paragraph's own margin never adds to it. */
+.card > :last-child {
+  margin-bottom: 0;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.section-head h1 {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: var(--label-gap) 0 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+.button.secondary {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.secondary:hover:not(:disabled) {
+  background: var(--accent-soft-strong);
+}
+.button.ghost {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.button.ghost:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+.button.danger {
+  color: var(--wrong);
+}
+.button.ghost.danger:hover:not(:disabled) {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+.button.danger-fill {
+  background: var(--wrong);
+  color: var(--wrong-text);
+}
+.button.small {
+  min-height: var(--control-height-small);
+  padding: 0 var(--control-padding-x);
+  font-size: 0.875rem;
+}
+.button.back {
+  align-self: flex-start;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.icon-button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+/* A quiet action beside a field. */
+.icon-button.ghost-icon {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-button.ghost-icon:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--text);
+}
+.icon-button.danger:hover:not(:disabled) {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* A row of buttons. What is above it says how far: a card's footer, a popup's foot. */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--actions-gap);
+}
+.row-actions.end {
+  justify-content: flex-end;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+}
+/* Fields stacked straight inside a card, with no .form around them, are spaced like a form's. */
+.card > .field + .field {
+  margin-top: var(--form-gap);
+}
+/* A hint or an error under a field sits as far below it as the label sits above it: the field's own
+   gap is that distance. */
+.field > .hint,
+.field > .field-error {
+  margin-top: 0;
+}
+.field label {
+  font-weight: 600;
+}
+/* The editor's answer inputs sit in no .field, so they are named beside it. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+/* The height is the token's, never padding plus line height: a larger font keeps the field 40 px. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.option-editor input[type='text'] {
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+}
+/* Two lines to start. */
+.field textarea {
+  display: block;
+  min-height: max(var(--control-height), calc(2lh + 18px));
+  padding: var(--space-2) var(--control-padding-x);
+  resize: vertical;
+}
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+.field input:not([type='checkbox'], [type='radio']):hover,
+.field textarea:hover,
+.option-editor input[type='text']:hover {
+  border-color: var(--line-strong);
+}
+/* In place of the page-wide focus outline. */
+.field input:not([type='checkbox'], [type='radio']):focus-visible,
+.field textarea:focus-visible,
+.option-editor input[type='text']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+/* Wrong stays red under the pointer: as specific as the hover rule above, and later, so it wins. */
+.field input:not([type='checkbox'], [type='radio'])[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.field textarea[aria-invalid='true']:hover {
+  border-color: var(--wrong);
+}
+.short-input {
+  max-width: 10rem;
+}
+/* A segmented control: the track is a panel, so it takes a card's corner. */
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+}
+.tabs [role='tab'] {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.tabs [role='tab']:hover {
+  color: var(--text);
+}
+.tabs [role='tab'][aria-selected='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-button);
+}
+/* Drawn alike by several screens. */
+.quiz-title-line {
+  color: var(--muted);
+  font-weight: 600;
+}
+.question-number {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.question-text {
+  font-size: 1.05rem;
+}
+.submit-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.submit-bar > p {
+  margin: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  /* A phone: the page closer to the bar, every card (the sign-in card's halves too) as far in from its
+     edge as the page is from the screen's, and a little less between sections. */
+  :root {
+    --page-top: var(--space-4);
+    --section-gap: var(--space-5);
+    --card-padding: var(--space-4);
+    --card-padding-large: var(--space-4);
+  }
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-bar);
+}
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  cursor: pointer;
+}
+/* Decoration only: the button is named by its aria-label. */
+.brand::before {
+  content: 'Q';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--accent-text);
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-button);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.nav-button,
+.language-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.nav-button:hover,
+.language-button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+.nav-button[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.sign-up {
+  margin-inline-start: var(--space-1);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--line);
+}
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent-soft-strong));
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.user-name {
+  max-width: 16ch;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .app-header-inner {
+    min-height: 56px;
+    gap: var(--space-2);
+  }
+  /* The words stay as the buttons' accessible names: .visually-hidden's rule, on a phone only. */
+  .nav-button .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .brand {
+    gap: var(--space-2);
+    font-size: 1.05rem;
+  }
+  .header-actions {
+    gap: 0;
+  }
+  .nav-button,
+  .language-button {
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+  }
+  /* The globe and the code say it is the language; the arrow is the one part a phone can spare. */
+  .language-button > svg:last-child {
+    display: none;
+  }
+  .user-name {
+    display: none;
+  }
+  /* A phone keeps Sign in, as a word; Sign up is the login form's second tab, one tap further. */
+  .button.sign-up,
+  .nav-button.sign-in > svg {
+    display: none;
+  }
+  .account {
+    gap: var(--space-1);
+    margin-inline-start: var(--space-1);
+    padding-inline-start: var(--space-2);
+  }
+}
+.field-error,
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--label-gap) 0 0;
+  color: var(--wrong);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+/* A notice of its own: the gap of whatever holds it is its distance. */
+.form-error {
+  margin: 0;
+  padding: var(--space-2) var(--control-padding-x);
+  border-radius: var(--radius-control);
+  background: var(--wrong-soft);
+}
+.field-error svg,
+.form-error svg {
+  flex: none;
+  margin-top: 2px; /* optical: centres the icon on the first line */
+}
+/* ===== Mock-up chrome (not part of the product): the screen switcher ===== */
+.mock-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:#14162e;color:#c9cbe0;font:600 13px/1.3 var(--font-body)}
+.mock-bar .mock-label{margin-right:4px;color:#8f92b3;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.mock-bar button{border:1px solid #33365a;background:transparent;color:#c9cbe0;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
+.mock-bar button:hover{background:#24274a}
+.mock-bar button[aria-pressed="true"]{background:#e8e7fb;border-color:#e8e7fb;color:#14162e}
+.mock-bar .mock-ticket{margin-left:auto;color:#8f92b3;font-weight:500}
+.mock-bar + .app .app-header{top:0}
+.mock-note{max-width:calc(var(--page-max, 760px) + 2 * var(--page-gutter));margin:12px auto 0;padding:0 var(--page-gutter);color:var(--muted);font-size:.8125rem}
+[data-screen][hidden]{display:none !important}
+/* ===== Page-specific CSS goes below (copied from the feature's .css, trimmed to what is used) ===== */
+/* shared/ui/popup.css (in the mock-up the overlay is absolute inside the screen, so it can be shown as a state) */
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:var(--page-gutter);background:var(--overlay)}
+.popup{display:flex;flex-direction:column;gap:var(--stack-gap);width:min(440px,100%);max-height:calc(100vh - 2 * var(--page-gutter));overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--shadow-popup);padding:var(--card-padding)}
+.popup > p{margin:0}
+.popup > .row-actions{margin-top:calc(var(--section-gap) - var(--stack-gap))}
+.popup-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.popup-head h2{margin:0}
+/* features/takers/takers.css */
+.card > h1:has(+ .quiz-title-line){margin-bottom:var(--title-gap)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:var(--space-3) var(--space-2);text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{padding-inline-start:0}
+th:last-child,td:last-child{padding-inline-end:0}
+th{font-size:.85rem;color:var(--muted)}
+/* features/quiz-editor/quiz-editor.css (trimmed) */
+.editor-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}
+.editor-head h1{margin:0}
+.editor-details{display:flex;flex-direction:column;gap:var(--form-gap)}
+.editor-details > .field + .field{margin-top:0}
+.editor-details .field:first-child input{font-size:1.125rem;font-weight:600}
+.details-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:var(--form-gap);align-items:start}
+.details-row .short-input{max-width:none}
+.questions-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);margin-top:calc(var(--section-gap) - var(--stack-gap))}
+.questions-head h2{margin:0}
+.count-badge{padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill);background:var(--accent-soft);color:var(--accent);font-size:.8125rem;font-weight:700}
+.question-editor{position:relative;margin:0;min-width:0}
+.question-editor legend{float:left;width:100%;padding:0;margin-bottom:var(--space-3);padding-inline-end:calc(var(--control-height) + var(--space-2));font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);line-height:1.25}
+.question-editor > .field{clear:both}
+.remove-question{position:absolute;top:calc(var(--card-padding) + (var(--space-4) - var(--control-height)) / 2);inset-inline-end:var(--card-padding)}
+.option-hint{margin-top:var(--form-gap)}
+.option-editors{list-style:none;padding:0;display:flex;flex-direction:column;gap:var(--space-2);margin:var(--space-2) 0 0}
+.option-editor{display:flex;align-items:center;gap:var(--space-2)}
+.option-editor input[type='text']{flex:1 1 auto;min-width:0;width:auto}
+.option-editor:has(.correct-toggle input:checked) input[type='text']{border-color:var(--accent);background:var(--accent-soft)}
+.correct-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--control-height);height:var(--control-height);border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface);cursor:pointer}
+.correct-toggle:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.correct-toggle input{flex:none;margin:0;width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.button.add-question{min-height:calc(var(--control-height) + var(--space-4));border:2px dashed var(--line-strong);background:transparent;color:var(--accent)}
+.button.add-question:hover{border-color:var(--accent);background:var(--accent-soft)}
+.editor-save{position:sticky;bottom:var(--space-3);z-index:4;align-items:stretch;padding:var(--space-3);padding-inline-start:var(--card-padding);box-shadow:var(--shadow-raised)}
+.editor-save-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+/* shared/rich-text/rich-text-editor.css (trimmed) */
+.rich-editor{border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface)}
+.rich-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);padding:var(--space-1);border-bottom:1px solid var(--line);border-radius:var(--radius-control) var(--radius-control) 0 0;background:var(--surface-soft)}
+.format-button{width:var(--control-height-small);height:var(--control-height-small);border-color:transparent;background:transparent;font-size:1rem;color:var(--text)}
+.field .rich-toolbar select{width:auto;min-width:8rem;height:var(--control-height-small);padding:0 var(--space-2);border-color:transparent;background:transparent;font-size:.875rem;border-inline-start:1px solid var(--line);border-radius:0}
+.rich-input{min-height:max(var(--control-height),calc(2lh + 2 * var(--space-3)));padding:var(--space-3) var(--control-padding-x);font-size:1.05rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.rich-input:focus-visible{outline:none}
+/* features/my-quizzes/my-quizzes.css: .toggle */
+.toggle{display:inline-flex;align-items:center;align-self:flex-start;gap:var(--space-2);font-weight:600;cursor:pointer}
+.toggle input{flex:none;margin:0;width:18px;height:18px;accent-color:var(--accent)}
+/* Mock-up only: the note sits on the dim layer, above the dialog. */
+.overlay{flex-direction:column;gap:var(--space-3);overflow-y:auto}
+.overlay > .mock-note{max-width:640px;width:100%;margin:0;padding:0;color:#fff}
+/* New for ST-2.4 */
+.questions-head .import-button{margin-inline-start:auto}
+.import-notice{display:flex;align-items:flex-start;gap:var(--space-2);margin:0;padding:var(--space-2) var(--control-padding-x);border-radius:var(--radius-control);background:var(--right-soft);color:var(--right);font-weight:600}
+.import-notice svg,.csv-ok svg{flex:none;margin-top:4px}
+.popup.import-popup{width:min(640px,100%)}
+.csv-format summary{color:var(--accent);font-weight:600;cursor:pointer}
+.csv-sample{margin:var(--space-2) 0;padding:var(--space-3);overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface-soft);font-family:var(--font-digits);font-size:.8125rem;line-height:1.6}
+.csv-drop{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);padding:var(--space-6) var(--space-4);border:2px dashed var(--line-strong);border-radius:var(--radius-control);text-align:center}
+.csv-drop p{margin:0}
+.csv-drop-icon{display:inline-flex;color:var(--accent)}
+.csv-drop-icon svg{width:28px;height:28px}
+.csv-drop.chosen{flex-direction:row;flex-wrap:wrap;justify-content:space-between;padding:var(--space-2) var(--space-2) var(--space-2) var(--control-padding-x);border:1px solid var(--line);background:var(--bg);text-align:start}
+.csv-drop.invalid{border-color:var(--wrong)}
+.csv-file{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);min-width:0;overflow-wrap:anywhere}
+.csv-drop + .field-error,.csv-drop + .csv-status{margin:calc(var(--label-gap) - var(--stack-gap)) 0 0}
+.field-error + .field-error{margin-top:calc(var(--label-gap) - var(--stack-gap))}
+.csv-ok{display:flex;align-items:flex-start;gap:var(--space-2);margin:0;padding:var(--space-2) var(--control-padding-x);border-radius:var(--radius-control);background:var(--right-soft);color:var(--right);font-weight:700}
+.csv-preview td{max-width:16rem;overflow:hidden;text-overflow:ellipsis}
+.csv-preview td:last-child,.csv-preview th:last-child{text-align:end}
+.import-mode{display:flex;flex-direction:column;gap:var(--space-2);margin:0;padding:0;border:0}
+.import-mode legend{margin-bottom:var(--space-2);padding:0;font-weight:600}
+.import-mode .toggle{font-weight:400}
+.line-errors{display:flex;flex-direction:column;gap:var(--space-1);margin:0;padding:0;list-style:none}
+.line-errors li{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:var(--space-2);padding:var(--space-2) 0;border-bottom:1px solid var(--line);font-size:.9375rem}
+.line-number{color:var(--wrong);font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.questions-head .import-button{margin-inline-start:0}}
+.main > section > .mock-note{max-width:none;margin:0 0 var(--space-4);padding:0}
+</style>
+</head>
+<body>
+<nav class="mock-bar" aria-label="Mock-up screens">
+  <span class="mock-label">Screens</span>
+  <!-- One button per screen/state: <button type="button" data-show="id">Label</button> -->
+  <button type="button" data-show="editor">Editor: Import CSV</button>
+<button type="button" data-show="choose">Choose a file</button>
+<button type="button" data-show="checking">Checking</button>
+<button type="button" data-show="ready">Ready: preview</button>
+<button type="button" data-show="lines">Line errors</button>
+<button type="button" data-show="columns">Wrong columns</button>
+<button type="button" data-show="not-csv">Not a CSV / too large</button>
+<button type="button" data-show="too-many">Over 100 questions</button>
+<button type="button" data-show="imported">Imported</button>
+  <span class="mock-ticket">ST-2.4 · Bulk import questions from a CSV file</span>
+</nav>
+<div class="app">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <button class="brand" type="button" aria-label="Home" data-go="">Quick Quiz</button>
+      <nav class="header-actions">
+        <button class="nav-button" type="button" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span class="nav-label">My quizzes</span>
+        </button>
+        <button class="language-button" type="button" aria-label="Language: English">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>EN</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="account">
+          <span class="avatar" aria-hidden="true">MN</span>
+          <span class="user-name">Mai Nguyen</span>
+          <button class="nav-button" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+            <span class="nav-label">Sign out</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="main">
+    <!-- One <section data-screen="id"> per switcher button; all but the first carry `hidden`. -->
+    <section data-screen="editor">
+  <p class="mock-note">New: <strong>Import CSV</strong> beside the Questions heading of the quiz editor (new quiz and edit quiz alike).</p>
+  <div data-editor="default"></div>
+</section>
+<section data-screen="choose" hidden>
+  <div data-editor="behind"></div>
+  <div class="overlay">
+    <p class="mock-note">The dialog opens empty. Choosing a file checks it at once, in the browser; nothing changes in the quiz until Import.</p>
+    <div class="popup import-popup" role="dialog" aria-modal="true" aria-labelledby="pt-choose">
+      <div class="popup-head">
+        <h2 id="pt-choose">Import questions from CSV</h2>
+        <button class="popup-close icon-button" type="button" aria-label="Close" data-go="editor" data-icon="cross"></button>
+      </div>
+      <p class="muted">One question per line, after a first line that names the columns. Up to 6 answers; in <strong>correct</strong>, the numbers of the right answers, with a space between them.</p>
+<details class="csv-format"><summary>See the format</summary><pre class="csv-sample">question,answer1,answer2,answer3,answer4,correct
+What is the capital of Australia?,Sydney,Canberra,Melbourne,Perth,2
+Which of these are in Europe?,Lisbon,Lima,Oslo,Quito,1 3</pre><button class="button ghost small" type="button" data-icon="file">Download a template</button></details><div class="csv-drop"><input id="csv-choose" class="visually-hidden" type="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true"><span class="csv-drop-icon" data-icon="upload"></span><p><button class="button secondary small" type="button" data-go="checking">Choose a CSV file</button> <span class="muted">or drop it here</span></p><p class="hint">A .csv file in UTF-8, up to 1 MB. Commas or semicolons between columns.</p></div><fieldset class="import-mode"><legend>Where they go</legend><label class="toggle"><input type="radio" name="mode-a" checked><span>After the current questions</span></label><label class="toggle"><input type="radio" name="mode-a"><span>In place of the current questions</span></label></fieldset>
+      <div class="row-actions end">
+        <button class="button secondary" type="button" data-go="editor">Cancel</button>
+        <button class="button primary" type="button" disabled>Import</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-screen="checking" hidden>
+  <div data-editor="behind"></div>
+  <div class="overlay">
+    <p class="mock-note">capitals-bank.csv was chosen: its lines are being checked.</p>
+    <div class="popup import-popup" role="dialog" aria-modal="true" aria-labelledby="pt-checking">
+      <div class="popup-head">
+        <h2 id="pt-checking">Import questions from CSV</h2>
+        <button class="popup-close icon-button" type="button" aria-label="Close" data-go="editor" data-icon="cross"></button>
+      </div>
+      <div class="csv-drop chosen"><input id="csv-checking" class="visually-hidden" type="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true"><span class="csv-file" data-icon="file"><strong>capitals-bank.csv</strong><span class="muted">3 KB</span></span><button class="button ghost small" type="button" data-go="choose">Choose another file</button></div><p class="muted csv-status" role="status">Checking the file…</p><fieldset class="import-mode"><legend>Where they go</legend><label class="toggle"><input type="radio" name="mode-b" checked><span>After the current questions</span></label><label class="toggle"><input type="radio" name="mode-b"><span>In place of the current questions</span></label></fieldset>
+      <div class="row-actions end">
+        <button class="button secondary" type="button" data-go="editor">Cancel</button>
+        <button class="button primary" type="button" disabled>Import</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-screen="ready" hidden>
+  <div data-editor="behind"></div>
+  <div class="overlay">
+    <p class="mock-note">Every line is right: the first lines are shown, as the editor will read them.</p>
+    <div class="popup import-popup" role="dialog" aria-modal="true" aria-labelledby="pt-ready">
+      <div class="popup-head">
+        <h2 id="pt-ready">Import questions from CSV</h2>
+        <button class="popup-close icon-button" type="button" aria-label="Close" data-go="editor" data-icon="cross"></button>
+      </div>
+      <div class="csv-drop chosen"><input id="csv-ready" class="visually-hidden" type="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true"><span class="csv-file" data-icon="file"><strong>capitals-bank.csv</strong><span class="muted">3 KB</span></span><button class="button ghost small" type="button" data-go="choose">Choose another file</button></div><p class="csv-ok" role="status" data-icon="check"><span>24 questions ready to import</span></p><div class="table-wrap csv-preview" data-preview></div><p class="hint">And 21 more. Each comes in as plain text; add formatting or an image in the editor.</p><fieldset class="import-mode"><legend>Where they go</legend><label class="toggle"><input type="radio" name="mode-c" checked><span>After the current questions</span></label><label class="toggle"><input type="radio" name="mode-c"><span>In place of the current questions</span></label></fieldset>
+      <div class="row-actions end">
+        <button class="button secondary" type="button" data-go="editor">Cancel</button>
+        <button class="button primary" type="button" data-go="imported">Import 24 questions</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-screen="lines" hidden>
+  <div data-editor="behind"></div>
+  <div class="overlay">
+    <p class="mock-note">Line-by-line report: every wrong line, by its number in the file. Nothing is imported until the file is right.</p>
+    <div class="popup import-popup" role="dialog" aria-modal="true" aria-labelledby="pt-lines">
+      <div class="popup-head">
+        <h2 id="pt-lines">Import questions from CSV</h2>
+        <button class="popup-close icon-button" type="button" aria-label="Close" data-go="editor" data-icon="cross"></button>
+      </div>
+      <div class="csv-drop chosen"><input id="csv-lines" class="visually-hidden" type="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true"><span class="csv-file" data-icon="file"><strong>capitals-bank.csv</strong><span class="muted">3 KB</span></span><button class="button ghost small" type="button" data-go="choose">Choose another file</button></div><p class="form-error" role="alert" data-icon="error"><span>5 lines have a problem. Fix them in the file, then choose it again.</span></p><ul class="line-errors" data-lines></ul>
+      <div class="row-actions end">
+        <button class="button secondary" type="button" data-go="editor">Cancel</button>
+        <button class="button primary" type="button" disabled>Import</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-screen="columns" hidden>
+  <div data-editor="behind"></div>
+  <div class="overlay">
+    <p class="mock-note">The first line does not name the columns, so no line is read.</p>
+    <div class="popup import-popup" role="dialog" aria-modal="true" aria-labelledby="pt-columns">
+      <div class="popup-head">
+        <h2 id="pt-columns">Import questions from CSV</h2>
+        <button class="popup-close icon-button" type="button" aria-label="Close" data-go="editor" data-icon="cross"></button>
+      </div>
+      <div class="csv-drop chosen invalid"><input id="csv-columns" class="visually-hidden" type="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true"><span class="csv-file" data-icon="file"><strong>quiz-export.csv</strong><span class="muted">5 KB</span></span><button class="button ghost small" type="button" data-go="choose">Choose another file</button></div><p class="field-error" data-icon="error"><span>The first line must name the columns: question, answer1 to answer6, correct</span></p>
+      <div class="row-actions end">
+        <button class="button secondary" type="button" data-go="editor">Cancel</button>
+        <button class="button primary" type="button" disabled>Import</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-screen="not-csv" hidden>
+  <div data-editor="behind"></div>
+  <div class="overlay">
+    <p class="mock-note">Checked before reading: the type and the size of the file. The two messages, one under the other.</p>
+    <div class="popup import-popup" role="dialog" aria-modal="true" aria-labelledby="pt-not-csv">
+      <div class="popup-head">
+        <h2 id="pt-not-csv">Import questions from CSV</h2>
+        <button class="popup-close icon-button" type="button" aria-label="Close" data-go="editor" data-icon="cross"></button>
+      </div>
+      <div class="csv-drop chosen invalid"><input id="csv-notcsv" class="visually-hidden" type="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true"><span class="csv-file" data-icon="file"><strong>capitals.xlsx</strong><span class="muted">18 KB</span></span><button class="button ghost small" type="button" data-go="choose">Choose another file</button></div><p class="field-error" data-icon="error"><span>The file must be a CSV (.csv) file</span></p><p class="field-error" data-icon="error"><span>The file is larger than 1 MB</span></p>
+      <div class="row-actions end">
+        <button class="button secondary" type="button" data-go="editor">Cancel</button>
+        <button class="button primary" type="button" disabled>Import</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-screen="too-many" hidden>
+  <div data-editor="behind"></div>
+  <div class="overlay">
+    <p class="mock-note">The quiz already has 80 questions; the file has 24 more.</p>
+    <div class="popup import-popup" role="dialog" aria-modal="true" aria-labelledby="pt-too-many">
+      <div class="popup-head">
+        <h2 id="pt-too-many">Import questions from CSV</h2>
+        <button class="popup-close icon-button" type="button" aria-label="Close" data-go="editor" data-icon="cross"></button>
+      </div>
+      <div class="csv-drop chosen"><input id="csv-toomany" class="visually-hidden" type="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true"><span class="csv-file" data-icon="file"><strong>capitals-bank.csv</strong><span class="muted">3 KB</span></span><button class="button ghost small" type="button" data-go="choose">Choose another file</button></div><p class="field-error" data-icon="error"><span>A quiz can have at most 100 questions: 80 now and 24 in the file. Import in place of the current questions, or fewer lines.</span></p><fieldset class="import-mode"><legend>Where they go</legend><label class="toggle"><input type="radio" name="mode-d" checked><span>After the current questions</span></label><label class="toggle"><input type="radio" name="mode-d"><span>In place of the current questions</span></label></fieldset>
+      <div class="row-actions end">
+        <button class="button secondary" type="button" data-go="editor">Cancel</button>
+        <button class="button primary" type="button" disabled>Import</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section data-screen="imported" hidden>
+  <p class="mock-note">The 24 questions follow the 2 the quiz had. They are in the draft only: Save quiz stores them, Back drops them.</p>
+  <div data-editor="imported"></div>
+</section>
+  </main>
+</div>
+<script>
+(function () {
+  var screens = document.querySelectorAll('[data-screen]');
+  var tabs = document.querySelectorAll('.mock-bar [data-show]');
+  function show(id) {
+    screens.forEach(function (s) { s.hidden = s.getAttribute('data-screen') !== id; });
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-show') === id)); });
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-show')); }); });
+  // Any control in the mock-up with data-go="id" moves to that screen, as the real button would.
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]');
+    if (t && t.getAttribute('data-go')) { e.preventDefault(); show(t.getAttribute('data-go')); }
+  });
+  if (tabs.length) show(tabs[0].getAttribute('data-show'));
+  // shared/ui/icons.tsx, as strings
+  function svg(size, body, sw) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>'; }
+  var I = {
+    globe: svg(14, '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5Z"/>'),
+    lock: svg(14, '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>'),
+    copy: svg(16, '<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>'),
+    plus: svg(16, '<path d="M12 5v14M5 12h14"/>', 2.6),
+    back: svg(16, '<path d="M15 5l-7 7 7 7"/>', 2.6),
+    next: svg(16, '<path d="M9 6l6 6-6 6"/>'),
+    error: svg(16, '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v6"/><path d="M12 16.5v.5"/>'),
+    chart: svg(16, '<path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.5" height="5.5" rx="1"/><rect x="10.25" y="8" width="3.5" height="9.5" rx="1"/><rect x="15.5" y="4" width="3.5" height="13.5" rx="1"/>'),
+    cross: svg(16, '<path d="M6 6l12 12M18 6L6 18"/>', 2.6),
+    check: svg(16, '<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3),
+    trash: svg(16, '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/>'),
+    quiz: svg(40, '<path d="M6.5 2.5h8l4 4v15h-12a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14.5 2.5v4h4"/><path d="M10 11a2.25 2.25 0 1 1 3 2.1c-.6.25-1 .8-1 1.4v.5"/><path d="M12 18v.25"/>', 1.6),
+    clock: svg(14, '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>'),
+    key: svg(24, '<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>'),
+    file: svg(16, '<path d="M6.5 2.5h8l4 4v15h-12a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14.5 2.5v4h4"/><path d="M9 13h6M9 17h6"/>'),
+    upload: svg(16, '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/>')
+  };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function formError(text) { return '<p class="form-error" role="alert">' + I.error + '<span>' + esc(text) + '</span></p>'; }
+  function fill(selector, html) { document.querySelectorAll(selector).forEach(function (el) { el.innerHTML = html; }); }
+  // QuizEditor of quiz-editor.tsx: the details, then one card per question.
+  function question(n, text, answers, correct) {
+    return '<fieldset class="card question-editor"><legend>Question ' + n + '</legend>' +
+      '<button class="icon-button ghost-icon danger remove-question" type="button" aria-label="Remove question ' + n + '" title="Remove question ' + n + '">' + I.trash + '</button>' +
+      '<div class="field"><div class="rich-editor"><div class="rich-toolbar" role="toolbar" aria-label="Formatting for question ' + n + '">' +
+      '<button class="icon-button format-button" type="button" aria-label="Bold"><b>B</b></button><button class="icon-button format-button" type="button" aria-label="Italic"><i>I</i></button><button class="icon-button format-button" type="button" aria-label="Underline"><u>U</u></button>' +
+      '<select class="size-select" aria-label="Text size"><option>Normal</option><option>Small</option><option>Large</option><option>Extra large</option></select></div>' +
+      '<div class="rich-input" role="textbox" contenteditable="true" aria-multiline="true" aria-label="Question text">' + esc(text) + '</div></div></div>' +
+      '<p class="hint option-hint">Tick the correct answers</p><ul class="option-editors">' +
+      answers.map(function (a, i) {
+        return '<li class="option-editor"><label class="correct-toggle" title="Answer ' + (i + 1) + ' correct"><input type="checkbox"' + (correct.indexOf(i + 1) >= 0 ? ' checked' : '') + '><span class="visually-hidden">Answer ' + (i + 1) + ' correct</span></label>' +
+          '<input type="text" aria-label="Answer ' + (i + 1) + '" placeholder="Answer ' + (i + 1) + '" value="' + esc(a) + '">' +
+          '<button class="icon-button ghost-icon danger" type="button" aria-label="Remove answer ' + (i + 1) + '">' + I.trash + '</button></li>';
+      }).join('') + '</ul><div class="row-actions" style="margin-top:var(--space-2)"><button class="button ghost small add-option" type="button">' + I.plus + 'Add answer</button></div></fieldset>';
+  }
+  var current = [
+    ['What is the capital of France?', ['Paris', 'Lyon', 'Marseille'], [1]],
+    ['What is the capital of Japan?', ['Osaka', 'Tokyo', 'Kyoto', 'Nagoya'], [2]]
+  ];
+  var bank = [
+    ['What is the capital of Australia?', ['Sydney', 'Canberra', 'Melbourne', 'Perth'], [2]],
+    ['What is the capital of Canada?', ['Toronto', 'Vancouver', 'Ottawa', 'Montreal'], [3]],
+    ['Which of these cities are in Europe?', ['Lisbon', 'Lima', 'Oslo', 'Quito'], [1, 3]],
+    ['What is the capital of Brazil?', ['Rio de Janeiro', 'São Paulo', 'Brasília'], [3]]
+  ];
+  function editor(kind) {
+    var count = kind === 'imported' ? 26 : 2;
+    var list = kind === 'imported' ? current.concat(bank.slice(0, 2)) : current;
+    var html = '<form class="stack editor" novalidate aria-labelledby="et-' + kind + '"><div class="editor-head"><button class="button ghost back" type="button">' + I.back + 'Back</button><h1 id="et-' + kind + '">Edit quiz</h1></div>';
+    if (kind !== 'behind') {
+      html += '<section class="card editor-details"><div class="field"><label for="title-' + kind + '">Title</label><input id="title-' + kind + '" type="text" value="World capitals"></div>' +
+        '<div class="field"><label for="desc-' + kind + '">Description</label><textarea id="desc-' + kind + '" rows="2">Ten capitals from every continent. Some are not the biggest city!</textarea></div>' +
+        '<div class="details-row"><div class="field"><label for="topic-' + kind + '">Topic</label><select id="topic-' + kind + '"><option>General</option><option>Maths</option><option>Science</option><option selected>Geography</option><option>History</option><option>Languages</option></select></div>' +
+        '<div class="field"><label for="time-' + kind + '">Time limit (seconds)</label><input id="time-' + kind + '" class="short-input" type="text" inputmode="numeric" value="300"><p class="hint">Leave empty for no time limit; otherwise 10–3600 seconds</p></div></div></section>';
+    }
+    html += '<div class="questions-head"><h2>Questions</h2><span class="count-badge">' + count + ' questions</span>' +
+      '<button class="button ghost small import-button" type="button" data-go="choose">' + I.upload + 'Import CSV</button></div>';
+    if (kind === 'imported') html += '<p class="import-notice" role="status">' + I.check + '<span>24 questions imported from capitals-bank.csv, from question 3 on. Check them, then save the quiz.</span></p>';
+    if (kind !== 'behind') {
+      html += list.map(function (q, i) { return question(i + 1, q[0], q[1], q[2]); }).join('');
+      if (kind === 'imported') html += '<p class="mock-note">Questions 5 to 26 follow…</p>';
+      html += '<button class="button add-question" type="button">' + I.plus + 'Add question</button>' +
+        '<div class="card submit-bar editor-save"><div class="editor-save-row"><span class="muted">' + count + ' questions</span><button class="button primary" type="submit">Save quiz</button></div></div>';
+    }
+    return html + '</form>';
+  }
+  ['default', 'imported', 'behind'].forEach(function (k) { fill('[data-editor="' + k + '"]', editor(k)); });
+  document.querySelectorAll('form.editor').forEach(function (f) { f.addEventListener('submit', function (e) { e.preventDefault(); }); });
+
+  document.querySelectorAll('[data-icon]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', I[el.getAttribute('data-icon')]); });
+
+  fill('[data-preview]', '<table><thead><tr><th scope="col">Line</th><th scope="col">Question</th><th scope="col">Answers</th><th scope="col">Correct</th></tr></thead><tbody>' +
+    bank.slice(0, 3).map(function (q, i) {
+      return '<tr><td>' + (i + 2) + '</td><td>' + esc(q[0]) + '</td><td>' + q[1].length + '</td><td>' + q[2].map(function (n) { return esc(q[1][n - 1]); }).join(', ') + '</td></tr>';
+    }).join('') + '</tbody></table>');
+
+  // The line-by-line report: the line in the file, then what is wrong with it, in the editor's own words.
+  fill('[data-lines]', [
+    [4, 'The question needs 2–6 answers'],
+    [7, 'No answer is marked correct'],
+    [9, 'Answer 3 can be at most 200 characters'],
+    [12, 'The question has no text'],
+    [15, '“correct” must be answer numbers, such as 2 or 1 3; found “B”']
+  ].map(function (l) { return '<li><span class="line-number">Line ' + l[0] + '</span><span>' + esc(l[1]) + '</span></li>'; }).join(''));
+
+  // The radio groups and the file inputs stay quiet; the drop zone takes a dragged file to "Checking".
+  document.querySelectorAll('.csv-drop:not(.chosen)').forEach(function (zone) {
+    zone.addEventListener('dragover', function (e) { e.preventDefault(); });
+    zone.addEventListener('drop', function (e) { e.preventDefault(); document.querySelector('.mock-bar [data-show="checking"]').click(); });
+  });
+  // Escape closes the dialog, as Popup does.
+  document.addEventListener('keydown', function (e) {
+    var open = document.querySelector('[data-screen]:not([hidden]) .overlay');
+    if (e.key === 'Escape' && open) document.querySelector('.mock-bar [data-show="editor"]').click();
+  });
+  // Clicking the dim area outside the dialog closes it too.
+  document.querySelectorAll('.overlay').forEach(function (o) {
+    o.addEventListener('click', function (e) { if (e.target === o) document.querySelector('.mock-bar [data-show="editor"]').click(); });
+  });
+  // Mock-up only: the dim layer starts under the Screens bar, so the bar and the note stay readable.
+  var bar = document.querySelector('.mock-bar');
+  function placeOverlays() { document.querySelectorAll('.overlay').forEach(function (o) { o.style.top = bar.offsetHeight + 'px'; }); }
+  placeOverlays();
+  window.addEventListener('resize', placeOverlays);
+})();
+</script>
+</body>
+</html>

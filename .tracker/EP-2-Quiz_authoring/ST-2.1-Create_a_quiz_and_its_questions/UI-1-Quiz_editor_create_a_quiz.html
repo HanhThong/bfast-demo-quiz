@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Quiz · New quiz</title>
+<style>
+/* ===== Quick Quiz base: services/web/src/index.css, shared/ui/app-header.css, shared/ui/field-error.css ===== */
+:root {
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --text: #1d1f33;
+  --muted: #5b5f7a;
+  --line: #dcdeeb;
+  --accent: #4338ca;
+  --accent-strong: #3730a3;
+  --accent-soft: #e8e7fb;
+  --accent-soft-strong: #d9d7f7;
+  --line-strong: #c4c7da;
+  --surface-soft: #f8f8fc;
+  --accent-text: #ffffff;
+  --right: #157347;
+  --right-soft: #e3f4ea;
+  --wrong: #b4232c;
+  --wrong-soft: #fbe7e8;
+  --warning: #8a5a00;
+  --warning-soft: #fff1d0;
+  --wrong-text: #ffffff;
+  --overlay: rgb(20 22 50 / 45%);
+  /* Each topic's colours: a quiz card's cover (a gradient from -a to -b, white on top) and its chip. */
+  --topic-general-a: #4338ca;
+  --topic-general-b: #7c73e6;
+  --topic-math-a: #6d28d9;
+  --topic-math-b: #a78bfa;
+  --topic-science-a: #0f766e;
+  --topic-science-b: #2bb3a3;
+  --topic-geography-a: #0369a1;
+  --topic-geography-b: #38a9e0;
+  --topic-history-a: #b45309;
+  --topic-history-b: #f0a33a;
+  --topic-languages-a: #be185d;
+  --topic-languages-b: #f06fa0;
+  --cover-glow: rgb(255 255 255 / 16%);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Corners: controls and notices, cards and popups, read-only labels. Nothing else. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  /* Heights: every single-line input, select, button and icon button; the large one for the home page's
+     PIN only; the small one for compact controls (.button.small, the formatting toolbar, chips, the avatar). */
+  --control-height: 40px;
+  --control-height-large: 52px;
+  --control-height-small: 32px;
+  --control-padding-x: 12px;
+  /* Between the fields of a form, and between a label and its field (or a hint or error under it). */
+  --form-gap: 16px;
+  --label-gap: 4px;
+  /* Spacing: every gap, padding and margin is one of these steps of a 4 px grid... */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  /* ...and these say what a step is for. The page: its side padding (the bar's too, so the two line
+     up), the space under the bar and at the foot. */
+  --page-gutter: var(--space-4);
+  --page-top: var(--space-8);
+  --page-bottom: var(--space-12);
+  /* Between a page's sections, and between the parts of a card (a head, a form, a footer). */
+  --section-gap: var(--space-6);
+  /* Between the cards of a list or a grid, and the blocks of a page's stack. */
+  --stack-gap: var(--space-4);
+  /* Inside every card; the sign-in card's two halves have the large one. */
+  --card-padding: var(--space-6);
+  --card-padding-large: var(--space-8);
+  /* A heading and the line under it (a subtitle, the quiz's name). */
+  --title-gap: var(--space-2);
+  /* A row of buttons: between them, and above them. */
+  --actions-gap: var(--space-2);
+  --heading-size: 1.5rem;
+  /* A question's formatted text: the three sizes besides normal (docs/api.md). */
+  --text-size-small: 0.875em;
+  --text-size-large: 1.25em;
+  --text-size-xlarge: 1.5em;
+  /* Page widths (the content, without the gutters): every screen, the home page and the "My quizzes"
+     dashboard, and the sign-in card. */
+  --page-width: 760px;
+  --page-width-wide: 1120px;
+  --page-width-auth: 960px;
+  /* The sign-in screen's branded side. */
+  --brand-panel: linear-gradient(150deg, var(--accent-strong), var(--accent) 45%, var(--topic-general-b));
+  --brand-panel-text: color-mix(in srgb, var(--accent-text) 82%, transparent);
+  --shadow: 0 1px 2px rgb(20 22 50 / 6%), 0 4px 16px rgb(20 22 50 / 5%);
+  --shadow-bar: 0 1px 2px rgb(20 22 50 / 4%);
+  --shadow-raised: 0 1px 2px rgb(20 22 50 / 8%), 0 8px 24px rgb(20 22 50 / 10%);
+  --shadow-button: 0 1px 2px rgb(20 22 50 / 12%);
+  --transition: 120ms ease;
+  --shadow-popup: 0 12px 40px rgb(20 22 50 / 25%);
+  color-scheme: light;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-digits: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+/* Japanese reads better a little looser, and never breaks a word mid-way. */
+:lang(ja) {
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+}
+h1 {
+  font-size: var(--heading-size);
+}
+h2 {
+  font-size: 1.15rem;
+}
+p {
+  margin: 0 0 var(--space-2);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app {
+  /* The bar above takes the same width, so the two share their edges. */
+  --page-max: var(--page-width);
+  min-height: 100vh;
+}
+.app:has(> .main > .home),
+.app:has(> .main > .dashboard) {
+  --page-max: var(--page-width-wide);
+}
+.app:has(> .main > .auth) {
+  --page-max: var(--page-width-auth);
+}
+/* The page's width and gutters, so the bar's contents line up with the page below on every screen. */
+.app-header-inner,
+.main {
+  max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+.main {
+  padding-block: var(--page-top) var(--page-bottom);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--card-padding);
+}
+/* The card's padding is its whole edge: a paragraph's own margin never adds to it. */
+.card > :last-child {
+  margin-bottom: 0;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.section-head h1 {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: var(--label-gap) 0 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+.button.secondary {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.secondary:hover:not(:disabled) {
+  background: var(--accent-soft-strong);
+}
+.button.ghost {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.button.ghost:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+.button.danger {
+  color: var(--wrong);
+}
+.button.ghost.danger:hover:not(:disabled) {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+.button.danger-fill {
+  background: var(--wrong);
+  color: var(--wrong-text);
+}
+.button.small {
+  min-height: var(--control-height-small);
+  padding: 0 var(--control-padding-x);
+  font-size: 0.875rem;
+}
+.button.back {
+  align-self: flex-start;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.icon-button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+/* A quiet action beside a field. */
+.icon-button.ghost-icon {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-button.ghost-icon:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--text);
+}
+.icon-button.danger:hover:not(:disabled) {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* A row of buttons. What is above it says how far: a card's footer, a popup's foot. */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--actions-gap);
+}
+.row-actions.end {
+  justify-content: flex-end;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+}
+/* Fields stacked straight inside a card, with no .form around them, are spaced like a form's. */
+.card > .field + .field {
+  margin-top: var(--form-gap);
+}
+/* A hint or an error under a field sits as far below it as the label sits above it: the field's own
+   gap is that distance. */
+.field > .hint,
+.field > .field-error {
+  margin-top: 0;
+}
+.field label {
+  font-weight: 600;
+}
+/* The editor's answer inputs sit in no .field, so they are named beside it. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+/* The height is the token's, never padding plus line height: a larger font keeps the field 40 px. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.option-editor input[type='text'] {
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+}
+/* Two lines to start. */
+.field textarea {
+  display: block;
+  min-height: max(var(--control-height), calc(2lh + 18px));
+  padding: var(--space-2) var(--control-padding-x);
+  resize: vertical;
+}
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+.field input:not([type='checkbox'], [type='radio']):hover,
+.field textarea:hover,
+.option-editor input[type='text']:hover {
+  border-color: var(--line-strong);
+}
+/* In place of the page-wide focus outline. */
+.field input:not([type='checkbox'], [type='radio']):focus-visible,
+.field textarea:focus-visible,
+.option-editor input[type='text']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+/* Wrong stays red under the pointer: as specific as the hover rule above, and later, so it wins. */
+.field input:not([type='checkbox'], [type='radio'])[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.field textarea[aria-invalid='true']:hover {
+  border-color: var(--wrong);
+}
+.short-input {
+  max-width: 10rem;
+}
+/* A segmented control: the track is a panel, so it takes a card's corner. */
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+}
+.tabs [role='tab'] {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.tabs [role='tab']:hover {
+  color: var(--text);
+}
+.tabs [role='tab'][aria-selected='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-button);
+}
+/* Drawn alike by several screens. */
+.quiz-title-line {
+  color: var(--muted);
+  font-weight: 600;
+}
+.question-number {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.question-text {
+  font-size: 1.05rem;
+}
+.submit-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.submit-bar > p {
+  margin: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  /* A phone: the page closer to the bar, every card (the sign-in card's halves too) as far in from its
+     edge as the page is from the screen's, and a little less between sections. */
+  :root {
+    --page-top: var(--space-4);
+    --section-gap: var(--space-5);
+    --card-padding: var(--space-4);
+    --card-padding-large: var(--space-4);
+  }
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-bar);
+}
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  cursor: pointer;
+}
+/* Decoration only: the button is named by its aria-label. */
+.brand::before {
+  content: 'Q';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--accent-text);
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-button);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.nav-button,
+.language-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.nav-button:hover,
+.language-button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+.nav-button[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.sign-up {
+  margin-inline-start: var(--space-1);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--line);
+}
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent-soft-strong));
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.user-name {
+  max-width: 16ch;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .app-header-inner {
+    min-height: 56px;
+    gap: var(--space-2);
+  }
+  /* The words stay as the buttons' accessible names: .visually-hidden's rule, on a phone only. */
+  .nav-button .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .brand {
+    gap: var(--space-2);
+    font-size: 1.05rem;
+  }
+  .header-actions {
+    gap: 0;
+  }
+  .nav-button,
+  .language-button {
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+  }
+  /* The globe and the code say it is the language; the arrow is the one part a phone can spare. */
+  .language-button > svg:last-child {
+    display: none;
+  }
+  .user-name {
+    display: none;
+  }
+  /* A phone keeps Sign in, as a word; Sign up is the login form's second tab, one tap further. */
+  .button.sign-up,
+  .nav-button.sign-in > svg {
+    display: none;
+  }
+  .account {
+    gap: var(--space-1);
+    margin-inline-start: var(--space-1);
+    padding-inline-start: var(--space-2);
+  }
+}
+.field-error,
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--label-gap) 0 0;
+  color: var(--wrong);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+/* A notice of its own: the gap of whatever holds it is its distance. */
+.form-error {
+  margin: 0;
+  padding: var(--space-2) var(--control-padding-x);
+  border-radius: var(--radius-control);
+  background: var(--wrong-soft);
+}
+.field-error svg,
+.form-error svg {
+  flex: none;
+  margin-top: 2px; /* optical: centres the icon on the first line */
+}
+/* ===== Mock-up chrome (not part of the product): the screen switcher ===== */
+.mock-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:#14162e;color:#c9cbe0;font:600 13px/1.3 var(--font-body)}
+.mock-bar .mock-label{margin-right:4px;color:#8f92b3;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.mock-bar button{border:1px solid #33365a;background:transparent;color:#c9cbe0;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
+.mock-bar button:hover{background:#24274a}
+.mock-bar button[aria-pressed="true"]{background:#e8e7fb;border-color:#e8e7fb;color:#14162e}
+.mock-bar .mock-ticket{margin-left:auto;color:#8f92b3;font-weight:500}
+.mock-bar + .app .app-header{top:0}
+.mock-note{max-width:calc(var(--page-max, 760px) + 2 * var(--page-gutter));margin:12px auto 0;padding:0 var(--page-gutter);color:var(--muted);font-size:.8125rem}
+[data-screen][hidden]{display:none !important}
+/* ===== Page-specific CSS goes below (copied from the feature's .css, trimmed to what is used) ===== */
+.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}.app:has(>.main>section:not([hidden])>.dashboard){--page-max:var(--page-width-wide)}.mock-sprite{position:absolute;width:0;height:0;overflow:hidden}.main .mock-note{margin:0 0 var(--space-4);padding:0}.editor-head{display: flex;flex-wrap: wrap;align-items: center;gap: var(--space-3) var(--space-4)}.editor-head h1{margin: 0}.editor-details{display: flex;flex-direction: column;gap: var(--form-gap)}.editor-details>.field + .field{margin-top: 0}.editor-details .field:first-child input{font-size: 1.125rem;font-weight: 600}.details-row{display: grid;grid-template-columns: repeat(auto-fit,minmax(min(14rem,100%),1fr));gap: var(--form-gap);align-items: start}.details-row .short-input{max-width: none}.questions-head{display: flex;align-items: center;gap: var(--space-3);margin-top: calc(var(--section-gap) - var(--stack-gap))}.questions-head h2{margin: 0}.count-badge{padding: var(--space-1) var(--space-3);border-radius: var(--radius-pill);background: var(--accent-soft);color: var(--accent);font-size: 0.8125rem;font-weight: 700}.question-editor{position: relative;margin: 0;min-width: 0;transition: border-color var(--transition),box-shadow var(--transition)}.question-editor:focus-within{border-color: var(--line-strong);box-shadow: var(--shadow-raised)}.question-editor legend{float: left;width: 100%;padding: 0;margin-bottom: var(--space-3);padding-inline-end: calc(var(--control-height) + var(--space-2));font-weight: 700;font-size: 0.8rem;text-transform: uppercase;letter-spacing: 0.06em;color: var(--accent);line-height: 1.25}.question-editor>.field{clear: both}.remove-question{position: absolute;top: calc(var(--card-padding) + (var(--space-4) - var(--control-height)) / 2);inset-inline-end: var(--card-padding)}.question-editor>.image-field,.option-hint{margin-top: var(--form-gap)}.question-editor>.option-editors + .hint,.question-editor>.field-error{margin-top: var(--space-2)}.option-editors{list-style: none;margin: 0;padding: 0}.option-editors{display: flex;flex-direction: column;gap: var(--space-2);margin-top: var(--space-2)}.option-editor{display: flex;align-items: center;gap: var(--space-2)}.option-editor input[type='text']{flex: 1 1 auto;min-width: 0;width: auto}.option-editor:has(.correct-toggle input:checked) input[type='text']{border-color: var(--accent);background: var(--accent-soft)}.correct-toggle{display: inline-flex;align-items: center;justify-content: center;flex: none;width: var(--control-height);height: var(--control-height);border: 1px solid var(--line);border-radius: var(--radius-control);background: var(--surface);cursor: pointer;transition: border-color var(--transition),background-color var(--transition)}.correct-toggle:hover{border-color: var(--line-strong)}.correct-toggle:has(input:checked){border-color: var(--accent);background: var(--accent-soft)}.correct-toggle input{flex: none;margin: 0;width: 18px;height: 18px;accent-color: var(--accent);cursor: pointer}.question-editor .row-actions{margin-top: var(--space-2)}.button.add-option{border-style: dashed;color: var(--accent)}.button.add-question{min-height: calc(var(--control-height) + var(--space-4));border: 2px dashed var(--line-strong);background: transparent;color: var(--accent)}.button.add-question:hover{border-color: var(--accent);background: var(--accent-soft)}.editor-save{position: sticky;bottom: var(--space-3);z-index: 4;align-items: stretch;padding: var(--space-3);padding-inline-start: var(--card-padding);box-shadow: var(--shadow-raised)}.editor-save-row{display: flex;align-items: center;justify-content: space-between;gap: var(--space-3)}.image-preview{display: flex;justify-content: center;margin: 0 0 var(--space-2);padding: var(--space-3);border: 1px solid var(--line);border-radius: var(--radius-control);background: var(--surface-soft)}.image-preview .question-image{max-height: 16rem;border: 0}.image-preview .question-image{margin: 0}.image-actions{display: flex;flex-wrap: wrap;align-items: center;gap: var(--space-2)}.image-status{margin: 0;font-size: 0.875rem}.rich-editor{border: 1px solid var(--line);border-radius: var(--radius-control);background: var(--surface);transition: border-color var(--transition),box-shadow var(--transition)}.rich-editor:hover{border-color: var(--line-strong)}.rich-editor:has(.rich-input:focus-visible){border-color: var(--accent);box-shadow: 0 0 0 3px var(--focus-ring)}.rich-editor:has(.rich-input[aria-invalid='true']){border-color: var(--wrong)}.rich-toolbar{display: flex;flex-wrap: wrap;align-items: center;gap: var(--space-1);padding: var(--space-1);border-bottom: 1px solid var(--line);border-radius: var(--radius-control) var(--radius-control) 0 0;background: var(--surface-soft)}.format-button{width: var(--control-height-small);height: var(--control-height-small);border-color: transparent;background: transparent;font-size: 1rem;color: var(--text)}.format-button:hover:not(:disabled){border-color: transparent;background: var(--accent-soft)}.format-button[aria-pressed='true'],.format-button[aria-pressed='true']:hover{border-color: transparent;background: var(--accent-soft-strong);color: var(--accent)}.field .rich-toolbar select{width: auto;min-width: 8rem;height: var(--control-height-small);padding: 0 var(--space-2);border-color: transparent;background: transparent;font-size: 0.875rem;cursor: pointer}.field .rich-toolbar select:hover{border-color: var(--line);background: var(--surface)}.rich-toolbar .format-button + select{border-inline-start: 1px solid var(--line);border-start-start-radius: 0;border-end-start-radius: 0}.rich-input{min-height: max(var(--control-height),calc(2lh + 2 * var(--space-3)));padding: var(--space-3) var(--control-padding-x);font-size: 1.05rem;white-space: pre-wrap;overflow-wrap: anywhere;cursor: text}.rich-input:focus-visible{outline: none}.rich-input font[size='1'],.rich-input font[size='2']{font-size: var(--text-size-small)}.rich-input font[size='3']{font-size: 1em}.rich-input font[size='4'],.rich-input font[size='5']{font-size: var(--text-size-large)}.rich-input font[size='6'],.rich-input font[size='7']{font-size: var(--text-size-xlarge)}.rich-text p{margin: 0;overflow-wrap: anywhere}.text-small{font-size: var(--text-size-small)}.text-large{font-size: var(--text-size-large)}.text-xlarge{font-size: var(--text-size-xlarge)}.question-image{display: block;max-width: 100%;max-height: 24rem;height: auto;margin: var(--space-3) 0;border: 1px solid var(--line);border-radius: var(--radius-control);background: var(--surface)}.quiz-head h1{margin-bottom:var(--title-gap)}.question{margin:0;min-width:0}.question legend{float:left;width:100%;padding:0;margin-bottom:var(--space-2);font-weight:700}.question legend + *{clear:both}.question .question-image{margin-bottom:0}.options{clear:both;display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-3)}.option{display:flex;align-items:center;gap:var(--space-3);min-height:var(--control-height);padding:var(--space-2) var(--control-padding-x);border:1px solid var(--line);border-radius:var(--radius-control);cursor:pointer;transition:border-color var(--transition),background-color var(--transition)}.option:hover{border-color:var(--line-strong);background:var(--surface-soft)}.option:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}.option input{flex:none;margin:0;width:18px;height:18px;accent-color:var(--accent)}.dashboard{display: flex;flex-direction: column;gap: var(--section-gap)}.dashboard-head{display: flex;flex-wrap: wrap;align-items: flex-end;justify-content: space-between;gap: var(--space-4) var(--space-6)}.dashboard-title h1{margin-bottom: var(--title-gap)}.dashboard-title p{margin: 0}.stat-tiles{display: grid;grid-template-columns: repeat(auto-fit,minmax(min(10rem,100%),1fr));gap: var(--stack-gap);margin: 0}.stat-tile{display: flex;flex-direction: column-reverse;justify-content: flex-end;gap: var(--space-1)}.stat-label{color: var(--muted);font-size: 0.875rem;font-weight: 600}.stat-value{margin: 0;font-size: 1.75rem;font-weight: 800;line-height: 1.2;font-variant-numeric: tabular-nums}.my-quiz-list{list-style: none;margin: 0;padding: 0}.my-quiz-list{display: grid;grid-template-columns: repeat(auto-fill,minmax(min(300px,100%),1fr));gap: var(--stack-gap)}.my-quiz{display: flex;flex-direction: column;gap: var(--space-3);min-width: 0;transition: box-shadow var(--transition),border-color var(--transition)}.my-quiz:hover{border-color: var(--line-strong);box-shadow: var(--shadow-raised)}.my-quiz-head{display: flex;align-items: flex-start;justify-content: space-between;gap: var(--space-2)}.my-quiz-title{margin: 0;font-size: 1.1rem;overflow-wrap: anywhere}.my-quiz-meta{margin: 0;font-size: 0.875rem}.badge.public,.badge.private{flex: none;gap: var(--space-1);padding: var(--space-1) var(--space-2);font-size: 0.8125rem;line-height: 1.2;white-space: nowrap}.badge.public{background: var(--bg);color: var(--muted);box-shadow: inset 0 0 0 1px var(--line)}.badge.private{background: var(--text);color: var(--surface)}.toggle{display: inline-flex;align-items: center;align-self: flex-start;gap: var(--space-2);font-weight: 600;cursor: pointer}.toggle input{flex: none;margin: 0;width: 18px;height: 18px;accent-color: var(--accent)}.pin-box{display: flex;flex-wrap: wrap;align-items: center;justify-content: space-between;gap: var(--space-2);padding: var(--space-2) var(--control-padding-x);border: 1px solid var(--line);border-radius: var(--radius-control);background: var(--bg)}.pin-label,.pin-actions{display: inline-flex;flex-wrap: wrap;align-items: center;gap: var(--space-2)}.pin-copied{flex-basis: 100%;font-size: 0.875rem}.pin{font-size: 1.25rem;letter-spacing: 0.15em;font-variant-numeric: tabular-nums}.my-quiz>.toggle{margin-top: auto}.my-quiz-actions{padding-top: var(--space-3);border-top: 1px solid var(--line)}.my-quiz-actions .danger{margin-inline-start: auto}.empty-state{display: flex;flex-direction: column;align-items: center;gap: var(--title-gap);padding-block: var(--space-8);text-align: center}.empty-state p{margin: 0;max-width: 36rem}.empty-state .button{margin-top: calc(var(--form-gap) - var(--title-gap))}.empty-icon{display: inline-flex;align-items: center;justify-content: center;width: 64px;height: 64px;margin-bottom: calc(var(--space-4) - var(--title-gap));border-radius: var(--radius-card);background: var(--bg);color: var(--muted)}.empty-title{font-size: 1.15rem;font-weight: 700}
+</style>
+</head>
+<body>
+<nav class="mock-bar" aria-label="Mock-up screens">
+  <span class="mock-label">Screens</span>
+  <!-- One button per screen/state: <button type="button" data-show="id">Label</button> -->
+  <button type="button" data-show="new">New quiz</button><button type="button" data-show="filled">Filled in (AC-2.1.3)</button><button type="button" data-show="empty">No title, no question (AC-2.1.1)</button><button type="button" data-show="answers">Answer errors (AC-2.1.2)</button><button type="button" data-show="limits">Limits (AC-2.1.5)</button><button type="button" data-show="saving">Saving</button><button type="button" data-show="saved">Saved</button><button type="button" data-show="play">Player view (AC-2.1.3)</button>
+  <span class="mock-ticket">ST-2.1 · Create a quiz and its questions</span>
+</nav>
+<div class="app">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <button class="brand" type="button" aria-label="Home" data-go="saved">Quick Quiz</button>
+      <nav class="header-actions">
+        <button class="nav-button" type="button" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span class="nav-label">My quizzes</span>
+        </button>
+        <button class="language-button" type="button" aria-label="Language: English">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>EN</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="account">
+          <span class="avatar" aria-hidden="true">MN</span>
+          <span class="user-name">Mai Nguyen</span>
+          <button class="nav-button" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+            <span class="nav-label">Sign out</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="main">
+    <!-- One <section data-screen="id"> per switcher button; all but the first carry `hidden`. -->
+    <svg class="mock-sprite" aria-hidden="true"><defs><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path stroke-width="2.6" d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path stroke-width="2.6" d="M15 5l-7 7 7 7"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.75"/><path d="M20.5 16l-4.5-4.5-8.5 8"/></symbol><symbol id="i-err" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6M12 16.5v.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5Z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-cross" viewBox="0 0 24 24"><path stroke-width="2.6" d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-quiz" viewBox="0 0 24 24"><path stroke-width="1.6" d="M6.5 2.5h8l4 4v15h-12a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1ZM14.5 2.5v4h4M10 11a2.25 2.25 0 1 1 3 2.1c-.6.25-1 .8-1 1.4v.5M12 18v.25"/></symbol></defs></svg><template id="fraction-art"><svg class="question-image" viewBox="0 0 220 150" width="220" height="150" role="img" aria-label="Image for question 1"><rect width="220" height="150" fill="#fff"/><g transform="translate(110 75)" stroke="#1d1f33" stroke-width="2"><path d="M0 0V-58A58 58 0 1 1-58 0Z" fill="#a78bfa"/><circle r="58" fill="none"/><path d="M0-58V58M-58 0H58"/></g></svg></template><section data-screen="new"><p class="mock-note">A new quiz starts with one empty question and two answers; Topic starts at General (AC-2.1.4). Try it: tick answers, add or remove answers.</p><div data-editor='{"p":"n","h":"New quiz","qs":[{"n":1,"t":"&lt;div&gt;&lt;br&gt;&lt;/div&gt;","o":[["",0],["",0]]}],"c":1,"go":"empty"}'></div></section><section data-screen="filled" hidden><p class="mock-note">Question 2 has two correct answers, so it is saved as a multiple-answer question (AC-2.1.3).</p><div data-editor='{"p":"w","h":"New quiz","qs":[{"n":1,"t":"&lt;div&gt;Which city is the capital of &lt;b&gt;Australia&lt;/b&gt;?&lt;/div&gt;","o":[["Sydney",0],["Canberra",1],["Melbourne",0],["Perth",0]]},{"n":2,"t":"&lt;div&gt;Which of these cities are capitals?&lt;/div&gt;","o":[["Lagos",0],["Ottawa",1],["Nairobi",1],["Zurich",0]]}],"c":2,"title":"World capitals","desc":"Ten minutes of revision before Friday’s geography test.","topic":"geography","time":"300","go":"saving"}'></div></section><section data-screen="empty" hidden><p class="mock-note">Saved with a blank title and every question removed: nothing is sent, each problem is named (AC-2.1.1). The API refuses the same quiz with TITLE_REQUIRED or QUIZ_EMPTY.</p><div data-editor='{"p":"e","h":"New quiz","qs":[],"c":0,"title":"","te":"The quiz needs a title","qe":"The quiz needs at least one question","desc":"Ten minutes of revision before Friday’s geography test.","topic":"geography"}'></div></section><section data-screen="answers" hidden><p class="mock-note">Each error names its question (AC-2.1.2). The editor keeps 2–6 answers: Remove is off at 2, Add answer at 6. A request outside the editor with 1 or 7 answers gets “Question 2 needs 2–6 answers” (OPTIONS_COUNT).</p><div data-editor='{"p":"a","h":"New quiz","qs":[{"n":1,"t":"&lt;div&gt;Which city is the capital of &lt;b&gt;Canada&lt;/b&gt;?&lt;/div&gt;","o":[["Toronto",0],["Ottawa",0]],"e":"Question 1 needs at least one correct answer"},{"n":2,"t":"&lt;div&gt;Which of these is a capital city?&lt;/div&gt;","o":[["Lagos",0],["Ottawa",1],["Zurich",0],["Sydney",0],["",0],["Mumbai",0]],"e":"Question 2 has an empty answer"}],"c":2,"title":"World capitals","desc":"Ten minutes of revision before Friday’s geography test.","topic":"geography","time":"300"}'></div></section><section data-screen="limits" hidden><p class="mock-note">At the limits (AC-2.1.5): the title field stops at 120 characters, the description at 1000, each answer at 200, and Add question is off at 100 questions (questions 1–99 are not drawn here). If the API still refuses a save, its message shows in the save bar.</p><div data-editor='{"p":"l","h":"Edit quiz","qs":[{"n":100,"t":"&lt;div&gt;Which city is the capital of &lt;b&gt;Peru&lt;/b&gt;?&lt;/div&gt;","o":[["Lima",1],["Cusco",0],["Quito",0]]}],"c":100,"title":"World capitals and their countries across Europe, Asia, Africa, the Americas and Oceania: a revision quiz for classes 8B","desc":"Ten minutes of revision before Friday’s geography test.","topic":"geography","time":"1800","aqd":true,"se":"Question 2: an answer can be at most 200 characters"}'></div></section><section data-screen="saving" hidden><p class="mock-note">Saving: the button is off until the API answers; then the editor closes on My quizzes.</p><div data-editor='{"p":"s","h":"New quiz","qs":[{"n":1,"t":"&lt;div&gt;Which city is the capital of &lt;b&gt;Australia&lt;/b&gt;?&lt;/div&gt;","o":[["Sydney",0],["Canberra",1],["Melbourne",0],["Perth",0]]},{"n":2,"t":"&lt;div&gt;Which of these cities are capitals?&lt;/div&gt;","o":[["Lagos",0],["Ottawa",1],["Nairobi",1],["Zurich",0]]}],"c":2,"title":"World capitals","desc":"Ten minutes of revision before Friday’s geography test.","topic":"geography","time":"300","saving":true}'></div></section><section data-screen="saved" hidden><section class="dashboard" aria-label="My quizzes"><header class="dashboard-head"><div class="dashboard-title"><h1>My quizzes</h1><p class="muted">Create quizzes, share them and see who took them.</p></div><button class="button primary" type="button" data-go="new"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>Create quiz</button></header><dl class="stat-tiles" aria-label="Summary"><div class="card stat-tile"><dt class="stat-label">Quizzes</dt><dd class="stat-value">2</dd></div><div class="card stat-tile"><dt class="stat-label">Private quizzes</dt><dd class="stat-value">1</dd></div><div class="card stat-tile"><dt class="stat-label">Submissions</dt><dd class="stat-value">12</dd></div><div class="card stat-tile"><dt class="stat-label">Questions</dt><dd class="stat-value">10</dd></div></dl><ul class="my-quiz-list"><li class="card my-quiz"><div class="my-quiz-head"><h2 class="my-quiz-title">World capitals</h2><span class="badge public"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-globe"/></svg>Public</span></div><p class="muted my-quiz-meta">2 questions · 5:00 time limit · 0 submissions</p><label class="toggle"><input type="checkbox"><span>Private</span></label><div class="row-actions my-quiz-actions"><button class="button secondary" type="button">Takers</button><button class="button secondary" type="button" data-go="">Edit</button><button class="button ghost danger" type="button" data-go="">Delete</button></div></li><li class="card my-quiz"><div class="my-quiz-head"><h2 class="my-quiz-title">Fractions basics</h2><span class="badge private"><svg class="i" width="14" height="14" aria-hidden="true"><use href="#i-lock"/></svg>Private</span></div><p class="muted my-quiz-meta">8 questions · 12 submissions</p><div class="pin-box"><span class="pin-label"><span class="muted">PIN:</span><strong class="pin">482915</strong></span><span class="pin-actions"><button class="button secondary small" type="button"><svg class="i" width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button><button class="button secondary small" type="button">Change PIN</button></span></div><label class="toggle"><input type="checkbox" checked><span>Private</span></label><div class="row-actions my-quiz-actions"><button class="button secondary" type="button">Takers</button><button class="button secondary" type="button" data-go="">Edit</button><button class="button ghost danger" type="button" data-go="">Delete</button></div></li></ul></section></section><section data-screen="play" hidden><p class="mock-note">What a player sees of question 2 once saved: checkboxes and “Select all correct answers” (AC-2.1.3).</p><form class="stack" novalidate><section class="card quiz-head"><h1>World capitals</h1><p>Ten minutes of revision before Friday’s geography test.</p><p class="muted">Playing as Linh Tran</p></section><fieldset class="card question"><legend><span class="question-number">Question 1</span></legend><div class="rich-text question-text"><p>Which city is the capital of <strong>Australia</strong>?</p></div><div class="options"><label class="option"><input type="radio" name="pq1"><span>Sydney</span></label><label class="option"><input type="radio" name="pq1" checked><span>Canberra</span></label><label class="option"><input type="radio" name="pq1"><span>Melbourne</span></label><label class="option"><input type="radio" name="pq1"><span>Perth</span></label></div></fieldset><fieldset class="card question"><legend><span class="question-number">Question 2</span></legend><div class="rich-text question-text"><p>Which of these cities are capitals?</p></div><p class="hint">Select all correct answers</p><div class="options"><label class="option"><input type="checkbox" name="pq2"><span>Lagos</span></label><label class="option"><input type="checkbox" name="pq2" checked><span>Ottawa</span></label><label class="option"><input type="checkbox" name="pq2"><span>Nairobi</span></label><label class="option"><input type="checkbox" name="pq2"><span>Zurich</span></label></div></fieldset><div class="card submit-bar"><button class="button primary" type="submit">Submit</button></div></form></section>
+  </main>
+</div>
+<script>
+(function () {
+  var screens = document.querySelectorAll('[data-screen]');
+  var tabs = document.querySelectorAll('.mock-bar [data-show]');
+  function show(id) {
+    screens.forEach(function (s) { s.hidden = s.getAttribute('data-screen') !== id; });
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-show') === id)); });
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-show')); }); });
+  // Any control in the mock-up with data-go="id" moves to that screen, as the real button would.
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]');
+    if (t && t.getAttribute('data-go')) { e.preventDefault(); show(t.getAttribute('data-go')); }
+  });
+  if (tabs.length) show(tabs[0].getAttribute('data-show'));
+  function ic(n, s) { s = s || 16; return '<svg class="i" width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+  function ferr(t, id) { return '<p class="field-error"' + (id ? ' id="' + id + '"' : '') + '>' + ic('err') + '<span>' + t + '</span></p>'; }
+  function formerr(t) { return '<p class="form-error" role="alert">' + ic('err') + '<span>' + t + '</span></p>'; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+  function count(n) { return n + (n === 1 ? ' question' : ' questions'); }
+  function opt(v, t, sel) { return '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + t + '</option>'; }
+  var FRACTION = document.getElementById('fraction-art');
+  function fb(cmd, label, key, inner) {
+    return '<button class="icon-button format-button" type="button" data-cmd="' + cmd + '" aria-label="' + label + '" aria-pressed="false" title="' + label + ' (Ctrl+' + key + ')"><span aria-hidden="true">' + inner + '</span></button>';
+  }
+  function imageField(id, n, st, err) {
+    var has = st.indexOf('has') === 0, busy = st.indexOf('uploading') >= 0 ? ' disabled' : '', d = [];
+    if (busy) d.push(id + '-s');
+    if (err) d.push(id + '-ie');
+    var da = d.length ? ' aria-describedby="' + d.join(' ') + '"' : '';
+    var h = '<div class="image-field">';
+    if (has) h += '<figure class="image-preview">' + FRACTION.innerHTML.replace('Image for question 1', 'Image for question ' + n) + '</figure>';
+    h += '<div class="image-actions">';
+    h += has ? '<button class="button ghost small" type="button"' + busy + da + '>' + ic('image') + 'Change image</button><button class="button ghost small danger" type="button"' + busy + '>' + ic('trash') + 'Remove image</button>'
+      : '<button class="button ghost small" type="button"' + busy + da + '>' + ic('image') + 'Add image</button>';
+    if (busy) h += '<span class="muted image-status" id="' + id + '-s" role="status">Uploading image…</span>';
+    else if (!has) h += '<span class="hint image-status">PNG, JPEG, WebP or GIF, up to 2 MB</span>';
+    h += '</div>';
+    if (err) h += ferr(err, id + '-ie');
+    return h + '</div>';
+  }
+  function question(p, q) {
+    var id = p + 'q' + q.n, o = q.o, right = o.filter(function (x) { return x[1]; }).length;
+    var h = '<fieldset class="card question-editor"' + (q.e ? ' aria-describedby="' + id + 'e"' : '') + '><legend>Question ' + q.n + '</legend>'
+      + '<button class="icon-button ghost-icon danger remove-question" type="button" aria-label="Remove question ' + q.n + '" title="Remove question ' + q.n + '">' + ic('trash') + '</button>'
+      + '<div class="field"><label id="' + id + 'l" class="visually-hidden">Question text</label><div class="rich-editor">'
+      + '<div class="rich-toolbar" role="toolbar" aria-label="Formatting for question ' + q.n + '">'
+      + fb('bold', 'Bold', 'B', '<strong>B</strong>') + fb('italic', 'Italic', 'I', '<em>I</em>') + fb('underline', 'Underline', 'U', '<u>U</u>')
+      + '<select class="size-select" aria-label="Text size">' + opt('small', 'Small') + opt('normal', 'Normal', 'normal') + opt('large', 'Large') + opt('xlarge', 'Extra large') + '</select></div>'
+      + '<div class="rich-input" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="' + id + 'l"' + (q.inv ? ' aria-invalid="true"' : '') + ' spellcheck="true">' + q.t + '</div></div></div>'
+      + imageField(id, q.n, q.img || 'none', q.ie)
+      + '<p class="hint option-hint">Tick the correct answers</p><ul class="option-editors">';
+    o.forEach(function (x, i) {
+      var n = i + 1;
+      h += '<li class="option-editor"><label class="correct-toggle" title="Answer ' + n + ' correct"><input type="checkbox"' + (x[1] ? ' checked' : '') + '><span class="visually-hidden">Answer ' + n + ' correct</span></label>'
+        + '<label class="visually-hidden" for="' + id + 'o' + n + '">Answer ' + n + '</label>'
+        + '<input id="' + id + 'o' + n + '" type="text" placeholder="Answer ' + n + '" maxlength="200" value="' + esc(x[0]) + '">'
+        + '<button class="icon-button ghost-icon danger" type="button" aria-label="Remove answer ' + n + '"' + (o.length <= 2 ? ' disabled' : '') + '>' + ic('trash') + '</button></li>';
+    });
+    h += '</ul><p class="hint multi-note"' + (right > 1 ? '' : ' hidden') + '>Several correct answers: players get checkboxes</p>';
+    if (q.e) h += ferr(q.e, id + 'e');
+    return h + '<div class="row-actions"><button class="button ghost small add-option" type="button"' + (o.length >= 6 ? ' disabled' : '') + '>' + ic('plus') + 'Add answer</button></div></fieldset>';
+  }
+  var TOPICS = [['general', 'General'], ['math', 'Maths'], ['science', 'Science'], ['geography', 'Geography'], ['history', 'History'], ['languages', 'Languages']];
+  function editor(a) {
+    var p = a.p;
+    return '<form class="stack editor" novalidate aria-labelledby="' + p + '-h"><div class="editor-head"><button class="button ghost back" type="button" data-go="' + (a.back || '') + '">' + ic('back') + 'Back</button><h1 id="' + p + '-h">' + a.h + '</h1></div>'
+      + '<section class="card editor-details"><div class="field"><label for="' + p + '-t">Title</label><input id="' + p + '-t" type="text" maxlength="120" value="' + esc(a.title || '') + '"' + (a.te ? ' aria-invalid="true" aria-describedby="' + p + '-te"' : '') + '>' + (a.te ? ferr(a.te, p + '-te') : '') + '</div>'
+      + '<div class="field"><label for="' + p + '-d">Description</label><textarea id="' + p + '-d" rows="2" maxlength="1000">' + esc(a.desc || '') + '</textarea></div>'
+      + '<div class="details-row"><div class="field"><label for="' + p + '-tp">Topic</label><select id="' + p + '-tp">' + TOPICS.map(function (t) { return opt(t[0], t[1], a.topic || 'general'); }).join('') + '</select></div>'
+      + '<div class="field"><label for="' + p + '-tl">Time limit (seconds)</label><input id="' + p + '-tl" class="short-input" type="text" inputmode="numeric" value="' + (a.time || '') + '" aria-describedby="' + p + '-th"><p class="hint" id="' + p + '-th">Leave empty for no time limit; otherwise 10–3600 seconds</p></div></div></section>'
+      + '<div class="questions-head"><h2>Questions</h2><span class="count-badge">' + count(a.c) + '</span></div>'
+      + (a.qe ? formerr(a.qe) : '') + a.qs.map(function (q) { return question(p, q); }).join('')
+      + '<button class="button add-question" type="button"' + (a.aqd ? ' disabled' : '') + '>' + ic('plus') + 'Add question</button>'
+      + '<div class="card submit-bar editor-save">' + (a.se ? formerr(a.se) : '') + '<div class="editor-save-row"><span class="muted">' + count(a.c) + '</span>'
+      + '<button class="button primary" type="submit" data-go="' + (a.go || '') + '"' + (a.saving || a.sd ? ' disabled' : '') + '>' + (a.saving ? 'Saving…' : 'Save quiz') + '</button></div></div></form>';
+  }
+  document.querySelectorAll('[data-editor]').forEach(function (el) { el.outerHTML = editor(JSON.parse(el.getAttribute('data-editor'))); });
+
+  document.addEventListener('submit', function (e) { e.preventDefault(); });
+  function renumber(fs) {
+    var rows = fs.querySelectorAll('.option-editor');
+    rows.forEach(function (li, i) {
+      var n = i + 1, inputs = li.querySelectorAll('input');
+      li.querySelector('.correct-toggle').title = 'Answer ' + n + ' correct';
+      li.querySelector('.correct-toggle .visually-hidden').textContent = 'Answer ' + n + ' correct';
+      inputs[1].placeholder = 'Answer ' + n;
+      li.querySelector('label.visually-hidden').textContent = 'Answer ' + n;
+      var rm = li.querySelector('.icon-button');
+      rm.setAttribute('aria-label', 'Remove answer ' + n);
+      rm.disabled = rows.length <= 2;
+    });
+    fs.querySelector('.add-option').disabled = rows.length >= 6;
+    fs.querySelector('.multi-note').hidden = fs.querySelectorAll('.correct-toggle input:checked').length < 2;
+  }
+  var uid = 0;
+  document.addEventListener('change', function (e) {
+    if (e.target.closest('.correct-toggle')) renumber(e.target.closest('.question-editor'));
+  });
+  document.addEventListener('click', function (e) {
+    var add = e.target.closest('.add-option');
+    if (add) {
+      var fs = add.closest('.question-editor'), list = fs.querySelector('.option-editors');
+      var li = list.lastElementChild.cloneNode(true), inputs = li.querySelectorAll('input');
+      inputs[0].checked = false; inputs[1].value = ''; inputs[1].id = 'added' + (++uid);
+      li.querySelector('label.visually-hidden').htmlFor = inputs[1].id;
+      list.appendChild(li); renumber(fs); inputs[1].focus();
+      return;
+    }
+    var rm = e.target.closest('.option-editor .icon-button');
+    if (rm && !rm.disabled) { var f = rm.closest('.question-editor'); rm.closest('li').remove(); renumber(f); }
+  });
+  var saved = null;
+  var SIZE = { small: '2', normal: '3', large: '5', xlarge: '6' };
+  function inside() {
+    var s = window.getSelection();
+    if (!s || !s.rangeCount) return null;
+    var r = s.getRangeAt(0), n = r.commonAncestorContainer;
+    var el = n.nodeType === 1 ? n : n.parentElement;
+    return el && el.closest('.rich-input') ? r : null;
+  }
+  function sync() {
+    var r = inside();
+    if (!r) return;
+    saved = r.cloneRange();
+    var n = r.commonAncestorContainer, el = n.nodeType === 1 ? n : n.parentElement;
+    var ed = el.closest('.rich-editor');
+    ed.querySelectorAll('.format-button').forEach(function (b) {
+      var on = false;
+      try { on = document.queryCommandState(b.getAttribute('data-cmd')); } catch (x) {}
+      b.setAttribute('aria-pressed', String(on));
+    });
+    var f = el.closest('font[size]'), v = f ? f.getAttribute('size') : '3';
+    ed.querySelector('.size-select').value = v <= '2' ? 'small' : v === '3' ? 'normal' : v <= '5' ? 'large' : 'xlarge';
+  }
+  document.addEventListener('selectionchange', sync);
+  function apply(ed, cmd, value) {
+    var input = ed.querySelector('.rich-input');
+    input.focus();
+    if (saved && input.contains(saved.commonAncestorContainer)) {
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(saved);
+    }
+    try { document.execCommand('styleWithCSS', false, 'false'); document.execCommand(cmd, false, value); } catch (x) {}
+    sync();
+  }
+  document.querySelectorAll('.rich-editor').forEach(function (ed) {
+    ed.querySelectorAll('.format-button').forEach(function (b) {
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () { apply(ed, b.getAttribute('data-cmd')); });
+    });
+    ed.querySelector('.size-select').addEventListener('change', function (e) { apply(ed, 'fontSize', SIZE[e.target.value]); });
+  });
+})();
+</script>
+</body>
+</html>

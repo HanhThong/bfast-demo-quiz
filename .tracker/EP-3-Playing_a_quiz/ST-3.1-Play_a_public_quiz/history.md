@@ -8,3 +8,15 @@
 - field: status
 - from: todo
 - to: in-progress
+
+## 2026-12-13T03:31:44.446Z — Demo User — designed
+
+> Added the “Play a public quiz: home, play and result” UI design.
+>
+> Added over the BFAST MCP server.
+
+## 2026-12-13T03:31:56.628Z — Demo User — designed
+
+> Updated the “Play a public quiz: home, play and result” UI design.
+>
+> Updated over the BFAST MCP server.

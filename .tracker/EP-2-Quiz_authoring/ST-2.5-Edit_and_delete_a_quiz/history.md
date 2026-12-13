@@ -8,3 +8,15 @@
 - field: status
 - from: todo
 - to: done
+
+## 2026-12-13T03:30:40.237Z — Demo User — designed
+
+> Added the “My quizzes: edit and delete” UI design.
+>
+> Added over the BFAST MCP server.
+
+## 2026-12-13T03:30:48.683Z — Demo User — designed
+
+> Updated the “My quizzes: edit and delete” UI design.
+>
+> Updated over the BFAST MCP server.

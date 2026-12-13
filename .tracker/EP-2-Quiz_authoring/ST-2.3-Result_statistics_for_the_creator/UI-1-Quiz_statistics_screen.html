@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz statistics screen</title>
+<style>
+/* ===== Quick Quiz base: services/web/src/index.css, shared/ui/app-header.css, shared/ui/field-error.css ===== */
+:root {
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --text: #1d1f33;
+  --muted: #5b5f7a;
+  --line: #dcdeeb;
+  --accent: #4338ca;
+  --accent-strong: #3730a3;
+  --accent-soft: #e8e7fb;
+  --accent-soft-strong: #d9d7f7;
+  --line-strong: #c4c7da;
+  --surface-soft: #f8f8fc;
+  --accent-text: #ffffff;
+  --right: #157347;
+  --right-soft: #e3f4ea;
+  --wrong: #b4232c;
+  --wrong-soft: #fbe7e8;
+  --warning: #8a5a00;
+  --warning-soft: #fff1d0;
+  --wrong-text: #ffffff;
+  --overlay: rgb(20 22 50 / 45%);
+  /* Each topic's colours: a quiz card's cover (a gradient from -a to -b, white on top) and its chip. */
+  --topic-general-a: #4338ca;
+  --topic-general-b: #7c73e6;
+  --topic-math-a: #6d28d9;
+  --topic-math-b: #a78bfa;
+  --topic-science-a: #0f766e;
+  --topic-science-b: #2bb3a3;
+  --topic-geography-a: #0369a1;
+  --topic-geography-b: #38a9e0;
+  --topic-history-a: #b45309;
+  --topic-history-b: #f0a33a;
+  --topic-languages-a: #be185d;
+  --topic-languages-b: #f06fa0;
+  --cover-glow: rgb(255 255 255 / 16%);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Corners: controls and notices, cards and popups, read-only labels. Nothing else. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  /* Heights: every single-line input, select, button and icon button; the large one for the home page's
+     PIN only; the small one for compact controls (.button.small, the formatting toolbar, chips, the avatar). */
+  --control-height: 40px;
+  --control-height-large: 52px;
+  --control-height-small: 32px;
+  --control-padding-x: 12px;
+  /* Between the fields of a form, and between a label and its field (or a hint or error under it). */
+  --form-gap: 16px;
+  --label-gap: 4px;
+  /* Spacing: every gap, padding and margin is one of these steps of a 4 px grid... */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  /* ...and these say what a step is for. The page: its side padding (the bar's too, so the two line
+     up), the space under the bar and at the foot. */
+  --page-gutter: var(--space-4);
+  --page-top: var(--space-8);
+  --page-bottom: var(--space-12);
+  /* Between a page's sections, and between the parts of a card (a head, a form, a footer). */
+  --section-gap: var(--space-6);
+  /* Between the cards of a list or a grid, and the blocks of a page's stack. */
+  --stack-gap: var(--space-4);
+  /* Inside every card; the sign-in card's two halves have the large one. */
+  --card-padding: var(--space-6);
+  --card-padding-large: var(--space-8);
+  /* A heading and the line under it (a subtitle, the quiz's name). */
+  --title-gap: var(--space-2);
+  /* A row of buttons: between them, and above them. */
+  --actions-gap: var(--space-2);
+  --heading-size: 1.5rem;
+  /* A question's formatted text: the three sizes besides normal (docs/api.md). */
+  --text-size-small: 0.875em;
+  --text-size-large: 1.25em;
+  --text-size-xlarge: 1.5em;
+  /* Page widths (the content, without the gutters): every screen, the home page and the "My quizzes"
+     dashboard, and the sign-in card. */
+  --page-width: 760px;
+  --page-width-wide: 1120px;
+  --page-width-auth: 960px;
+  /* The sign-in screen's branded side. */
+  --brand-panel: linear-gradient(150deg, var(--accent-strong), var(--accent) 45%, var(--topic-general-b));
+  --brand-panel-text: color-mix(in srgb, var(--accent-text) 82%, transparent);
+  --shadow: 0 1px 2px rgb(20 22 50 / 6%), 0 4px 16px rgb(20 22 50 / 5%);
+  --shadow-bar: 0 1px 2px rgb(20 22 50 / 4%);
+  --shadow-raised: 0 1px 2px rgb(20 22 50 / 8%), 0 8px 24px rgb(20 22 50 / 10%);
+  --shadow-button: 0 1px 2px rgb(20 22 50 / 12%);
+  --transition: 120ms ease;
+  --shadow-popup: 0 12px 40px rgb(20 22 50 / 25%);
+  color-scheme: light;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-digits: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+/* Japanese reads better a little looser, and never breaks a word mid-way. */
+:lang(ja) {
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+}
+h1 {
+  font-size: var(--heading-size);
+}
+h2 {
+  font-size: 1.15rem;
+}
+p {
+  margin: 0 0 var(--space-2);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app {
+  /* The bar above takes the same width, so the two share their edges. */
+  --page-max: var(--page-width);
+  min-height: 100vh;
+}
+.app:has(> .main > .home),
+.app:has(> .main > .dashboard) {
+  --page-max: var(--page-width-wide);
+}
+.app:has(> .main > .auth) {
+  --page-max: var(--page-width-auth);
+}
+/* The page's width and gutters, so the bar's contents line up with the page below on every screen. */
+.app-header-inner,
+.main {
+  max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+.main {
+  padding-block: var(--page-top) var(--page-bottom);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--card-padding);
+}
+/* The card's padding is its whole edge: a paragraph's own margin never adds to it. */
+.card > :last-child {
+  margin-bottom: 0;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.section-head h1 {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: var(--label-gap) 0 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+.button.secondary {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.secondary:hover:not(:disabled) {
+  background: var(--accent-soft-strong);
+}
+.button.ghost {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.button.ghost:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+.button.danger {
+  color: var(--wrong);
+}
+.button.ghost.danger:hover:not(:disabled) {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+.button.danger-fill {
+  background: var(--wrong);
+  color: var(--wrong-text);
+}
+.button.small {
+  min-height: var(--control-height-small);
+  padding: 0 var(--control-padding-x);
+  font-size: 0.875rem;
+}
+.button.back {
+  align-self: flex-start;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.icon-button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+/* A quiet action beside a field. */
+.icon-button.ghost-icon {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-button.ghost-icon:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--text);
+}
+.icon-button.danger:hover:not(:disabled) {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* A row of buttons. What is above it says how far: a card's footer, a popup's foot. */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--actions-gap);
+}
+.row-actions.end {
+  justify-content: flex-end;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+}
+/* Fields stacked straight inside a card, with no .form around them, are spaced like a form's. */
+.card > .field + .field {
+  margin-top: var(--form-gap);
+}
+/* A hint or an error under a field sits as far below it as the label sits above it: the field's own
+   gap is that distance. */
+.field > .hint,
+.field > .field-error {
+  margin-top: 0;
+}
+.field label {
+  font-weight: 600;
+}
+/* The editor's answer inputs sit in no .field, so they are named beside it. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+/* The height is the token's, never padding plus line height: a larger font keeps the field 40 px. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.option-editor input[type='text'] {
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+}
+/* Two lines to start. */
+.field textarea {
+  display: block;
+  min-height: max(var(--control-height), calc(2lh + 18px));
+  padding: var(--space-2) var(--control-padding-x);
+  resize: vertical;
+}
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+.field input:not([type='checkbox'], [type='radio']):hover,
+.field textarea:hover,
+.option-editor input[type='text']:hover {
+  border-color: var(--line-strong);
+}
+/* In place of the page-wide focus outline. */
+.field input:not([type='checkbox'], [type='radio']):focus-visible,
+.field textarea:focus-visible,
+.option-editor input[type='text']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+/* Wrong stays red under the pointer: as specific as the hover rule above, and later, so it wins. */
+.field input:not([type='checkbox'], [type='radio'])[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.field textarea[aria-invalid='true']:hover {
+  border-color: var(--wrong);
+}
+.short-input {
+  max-width: 10rem;
+}
+/* A segmented control: the track is a panel, so it takes a card's corner. */
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+}
+.tabs [role='tab'] {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.tabs [role='tab']:hover {
+  color: var(--text);
+}
+.tabs [role='tab'][aria-selected='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-button);
+}
+/* Drawn alike by several screens. */
+.quiz-title-line {
+  color: var(--muted);
+  font-weight: 600;
+}
+.question-number {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.question-text {
+  font-size: 1.05rem;
+}
+.submit-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.submit-bar > p {
+  margin: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  /* A phone: the page closer to the bar, every card (the sign-in card's halves too) as far in from its
+     edge as the page is from the screen's, and a little less between sections. */
+  :root {
+    --page-top: var(--space-4);
+    --section-gap: var(--space-5);
+    --card-padding: var(--space-4);
+    --card-padding-large: var(--space-4);
+  }
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-bar);
+}
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  cursor: pointer;
+}
+/* Decoration only: the button is named by its aria-label. */
+.brand::before {
+  content: 'Q';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--accent-text);
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-button);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.nav-button,
+.language-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.nav-button:hover,
+.language-button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+.nav-button[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.sign-up {
+  margin-inline-start: var(--space-1);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--line);
+}
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent-soft-strong));
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.user-name {
+  max-width: 16ch;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .app-header-inner {
+    min-height: 56px;
+    gap: var(--space-2);
+  }
+  /* The words stay as the buttons' accessible names: .visually-hidden's rule, on a phone only. */
+  .nav-button .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .brand {
+    gap: var(--space-2);
+    font-size: 1.05rem;
+  }
+  .header-actions {
+    gap: 0;
+  }
+  .nav-button,
+  .language-button {
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+  }
+  /* The globe and the code say it is the language; the arrow is the one part a phone can spare. */
+  .language-button > svg:last-child {
+    display: none;
+  }
+  .user-name {
+    display: none;
+  }
+  /* A phone keeps Sign in, as a word; Sign up is the login form's second tab, one tap further. */
+  .button.sign-up,
+  .nav-button.sign-in > svg {
+    display: none;
+  }
+  .account {
+    gap: var(--space-1);
+    margin-inline-start: var(--space-1);
+    padding-inline-start: var(--space-2);
+  }
+}
+.field-error,
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--label-gap) 0 0;
+  color: var(--wrong);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+/* A notice of its own: the gap of whatever holds it is its distance. */
+.form-error {
+  margin: 0;
+  padding: var(--space-2) var(--control-padding-x);
+  border-radius: var(--radius-control);
+  background: var(--wrong-soft);
+}
+.field-error svg,
+.form-error svg {
+  flex: none;
+  margin-top: 2px; /* optical: centres the icon on the first line */
+}
+/* ===== Mock-up chrome (not part of the product): the screen switcher ===== */
+.mock-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:#14162e;color:#c9cbe0;font:600 13px/1.3 var(--font-body)}
+.mock-bar .mock-label{margin-right:4px;color:#8f92b3;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.mock-bar button{border:1px solid #33365a;background:transparent;color:#c9cbe0;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
+.mock-bar button:hover{background:#24274a}
+.mock-bar button[aria-pressed="true"]{background:#e8e7fb;border-color:#e8e7fb;color:#14162e}
+.mock-bar .mock-ticket{margin-left:auto;color:#8f92b3;font-weight:500}
+.mock-bar + .app .app-header{top:0}
+.mock-note{max-width:calc(var(--page-max, 760px) + 2 * var(--page-gutter));margin:12px auto 0;padding:0 var(--page-gutter);color:var(--muted);font-size:.8125rem}
+[data-screen][hidden]{display:none !important}
+/* ===== Page-specific CSS goes below (copied from the feature's .css, trimmed to what is used) ===== */
+/* features/my-quizzes/my-quizzes.css (trimmed) */
+.app:has(> .main > [data-screen]:not([hidden]) > .dashboard),.app:has(> .main > [data-screen]:not([hidden]) > .home){--page-max:var(--page-width-wide)}
+.main .mock-note{max-width:none;margin:0 0 var(--space-4);padding:0}
+.dashboard{display:flex;flex-direction:column;gap:var(--section-gap)}
+.dashboard-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-4) var(--space-6)}
+.dashboard-title h1{margin-bottom:var(--title-gap)}
+.dashboard-title p{margin:0}
+.stat-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:var(--stack-gap);margin:0}
+.stat-tile{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:var(--space-1)}
+.stat-label{color:var(--muted);font-size:.875rem;font-weight:600}
+.stat-value{margin:0;font-size:1.75rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.my-quiz-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:var(--stack-gap)}
+.my-quiz{display:flex;flex-direction:column;gap:var(--space-3);min-width:0;transition:box-shadow var(--transition),border-color var(--transition)}
+.my-quiz:hover{border-color:var(--line-strong);box-shadow:var(--shadow-raised)}
+.my-quiz-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-2)}
+.my-quiz-title{margin:0;font-size:1.1rem;overflow-wrap:anywhere}
+.my-quiz-meta{margin:0;font-size:.875rem}
+.badge.public,.badge.private{flex:none;gap:var(--space-1);padding:var(--space-1) var(--space-2);font-size:.8125rem;line-height:1.2;white-space:nowrap}
+.badge.public{background:var(--bg);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.badge.private{background:var(--text);color:var(--surface)}
+.toggle{display:inline-flex;align-items:center;align-self:flex-start;gap:var(--space-2);font-weight:600;cursor:pointer}
+.toggle input{flex:none;margin:0;width:18px;height:18px;accent-color:var(--accent)}
+.pin-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) var(--control-padding-x);border:1px solid var(--line);border-radius:var(--radius-control);background:var(--bg)}
+.pin-label,.pin-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.pin-copied{flex-basis:100%;font-size:.875rem}
+.pin{font-size:1.25rem;letter-spacing:.15em;font-variant-numeric:tabular-nums}
+.my-quiz > .toggle{margin-top:auto}
+.my-quiz-actions{padding-top:var(--space-3);border-top:1px solid var(--line)}
+.my-quiz-actions .danger{margin-inline-start:auto}
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:var(--title-gap);padding-block:var(--space-8);text-align:center}
+.empty-state p{margin:0;max-width:36rem}
+.empty-icon{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;margin-bottom:calc(var(--space-4) - var(--title-gap));border-radius:var(--radius-card);background:var(--bg);color:var(--muted)}
+.empty-title{font-size:1.15rem;font-weight:700}
+/* features/takers/takers.css */
+.card > h1:has(+ .quiz-title-line){margin-bottom:var(--title-gap)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:var(--space-3) var(--space-2);text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{padding-inline-start:0}
+th:last-child,td:last-child{padding-inline-end:0}
+th{font-size:.85rem;color:var(--muted)}
+.form-error > svg{flex:none;margin-top:2px}
+.tabs{align-self:stretch}
+/* Inside the card, so the figures are boxes, not cards of their own; three across at every width. */
+.stats-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin-top:var(--space-4)}
+.stats-tiles .stat-tile{padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface-soft)}
+@media (max-width:520px){.stats-tiles{gap:var(--space-2)}.stats-tiles .stat-tile{min-width:0;padding:var(--space-2)}.stats-tiles .stat-value{font-size:1.25rem}.stats-tiles .stat-label{font-size:.75rem}.stat-value small{display:block;margin:0;font-size:.8125rem}}
+.stat-value small{margin-inline-start:var(--space-1);color:var(--muted);font-size:1rem;font-weight:700}
+/* New for ST-2.3: the questions most often wrong. */
+.wrong-title{margin:var(--section-gap) 0 0}
+.wrong-list{list-style:none;margin:var(--space-3) 0 0;padding:0}
+.wrong-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) var(--space-4);padding:var(--space-3) 0;border-bottom:1px solid var(--line)}
+.wrong-item:first-child{border-top:1px solid var(--line)}
+.wrong-item .question-text{margin:0;font-size:1rem;font-weight:600}
+.wrong-rate{grid-row:span 2;align-self:center;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:end}
+.wrong-rate.high{color:var(--wrong)}
+.wrong-bar{grid-column:1/-1;height:8px;border-radius:var(--radius-pill);background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.wrong-bar span{display:block;height:100%;border-radius:inherit;background:var(--wrong)}
+.wrong-detail{grid-column:1/-1;margin:0;color:var(--muted);font-size:.875rem}
+.wrong-detail strong{color:var(--text)}
+.wrong-list + .row-actions{margin-top:var(--space-4)}
+.stats-empty{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-4);padding:var(--space-3) var(--control-padding-x);border-radius:var(--radius-control);background:var(--right-soft);color:var(--right);font-weight:700}
+.stats-empty p{margin:0}
+.stats-empty-icon{display:inline-flex}
+</style>
+</head>
+<body>
+<nav class="mock-bar" aria-label="Mock-up screens">
+  <span class="mock-label">Screens</span>
+  <!-- One button per screen/state: <button type="button" data-show="id">Label</button> -->
+  <button type="button" data-show="stats">Statistics</button>
+<button type="button" data-show="all">All questions</button>
+<button type="button" data-show="none-wrong">Nobody got one wrong</button>
+<button type="button" data-show="empty">No submissions yet</button>
+<button type="button" data-show="loading">Loading</button>
+<button type="button" data-show="error">Error</button>
+<button type="button" data-show="takers">Takers tab</button>
+<button type="button" data-show="dashboard">My quizzes: way in</button>
+  <span class="mock-ticket">ST-2.3 · Result statistics for the creator</span>
+</nav>
+<div class="app">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <button class="brand" type="button" aria-label="Home" data-go="">Quick Quiz</button>
+      <nav class="header-actions">
+        <button class="nav-button" type="button" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span class="nav-label">My quizzes</span>
+        </button>
+        <button class="language-button" type="button" aria-label="Language: English">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>EN</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="account">
+          <span class="avatar" aria-hidden="true">MN</span>
+          <span class="user-name">Mai Nguyen</span>
+          <button class="nav-button" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+            <span class="nav-label">Sign out</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="main">
+    <!-- One <section data-screen="id"> per switcher button; all but the first carry `hidden`. -->
+    <section data-screen="stats">
+  <p class="mock-note">New: a Statistics tab beside Takers. Average score over every submitted attempt, then the questions ordered by how many players got them wrong, five at first.</p>
+  <div class="stack">
+    <button class="button ghost back" type="button" data-go="dashboard" data-icon="back">Back</button>
+    <div class="tabs" role="tablist" aria-label="World capitals">
+      <button type="button" role="tab" aria-selected="false" data-go="takers">Takers</button>
+      <button type="button" role="tab" aria-selected="true" data-go="stats">Statistics</button>
+    </div>
+    <section class="card" aria-labelledby="t-stats"><h1 id="t-stats">Statistics</h1><p class="quiz-title-line">World capitals</p><dl class="stat-tiles stats-tiles" aria-label="Summary" data-tiles="wc"></dl><h2 class="wrong-title">Questions most often wrong</h2><p class="hint">Wrong means the answers picked were not exactly the correct ones; a question left unanswered counts as wrong.</p><ol class="wrong-list" data-wrong="live"></ol><div class="row-actions" data-more></div></section>
+  </div>
+</section>
+<section data-screen="all" hidden>
+  <p class="mock-note">Show all questions lists the ten, down to the ones nobody missed.</p>
+  <div class="stack">
+    <button class="button ghost back" type="button" data-go="dashboard" data-icon="back">Back</button>
+    <div class="tabs" role="tablist" aria-label="World capitals">
+      <button type="button" role="tab" aria-selected="false" data-go="takers">Takers</button>
+      <button type="button" role="tab" aria-selected="true" data-go="stats">Statistics</button>
+    </div>
+    <section class="card" aria-labelledby="t-all"><h1 id="t-all">Statistics</h1><p class="quiz-title-line">World capitals</p><dl class="stat-tiles stats-tiles" aria-label="Summary" data-tiles="wc"></dl><h2 class="wrong-title">Questions most often wrong</h2><p class="hint">Wrong means the answers picked were not exactly the correct ones; a question left unanswered counts as wrong.</p><ol class="wrong-list" data-wrong="all"></ol></section>
+  </div>
+</section>
+<section data-screen="none-wrong" hidden>
+  <p class="mock-note">Every submission got every question right.</p>
+  <div class="stack">
+    <button class="button ghost back" type="button" data-go="dashboard" data-icon="back">Back</button>
+    <div class="tabs" role="tablist" aria-label="Fractions basics">
+      <button type="button" role="tab" aria-selected="false" data-go="takers">Takers</button>
+      <button type="button" role="tab" aria-selected="true" data-go="stats">Statistics</button>
+    </div>
+    <section class="card" aria-labelledby="t-none-wrong"><h1 id="t-none-wrong">Statistics</h1><p class="quiz-title-line">Fractions basics</p><dl class="stat-tiles stats-tiles" aria-label="Summary" data-tiles="fb"></dl><div class="stats-empty"><span class="stats-empty-icon" data-icon="check"></span><p>Nobody got a question wrong</p></div></section>
+  </div>
+</section>
+<section data-screen="empty" hidden>
+  
+  <div class="stack">
+    <button class="button ghost back" type="button" data-go="dashboard" data-icon="back">Back</button>
+    <div class="tabs" role="tablist" aria-label="Photosynthesis check">
+      <button type="button" role="tab" aria-selected="false" data-go="takers">Takers</button>
+      <button type="button" role="tab" aria-selected="true" data-go="stats">Statistics</button>
+    </div>
+    <section class="card" aria-labelledby="t-empty"><h1 id="t-empty">Statistics</h1><p class="quiz-title-line">Photosynthesis check</p><p class="muted">Nobody has submitted this quiz yet</p><p class="hint">The average score and the questions most often wrong show here after the first submission.</p></section>
+  </div>
+</section>
+<section data-screen="loading" hidden>
+  
+  <div class="stack">
+    <button class="button ghost back" type="button" data-go="dashboard" data-icon="back">Back</button>
+    <div class="tabs" role="tablist" aria-label="World capitals">
+      <button type="button" role="tab" aria-selected="false" data-go="takers">Takers</button>
+      <button type="button" role="tab" aria-selected="true" data-go="stats">Statistics</button>
+    </div>
+    <section class="card" aria-labelledby="t-loading"><h1 id="t-loading">Statistics</h1><p class="quiz-title-line">World capitals</p><p class="muted">Loading…</p></section>
+  </div>
+</section>
+<section data-screen="error" hidden>
+  <p class="mock-note">Asking for another teacher&#39;s quiz: 403 NOT_OWNER, as on Takers.</p>
+  <div class="stack">
+    <button class="button ghost back" type="button" data-go="dashboard" data-icon="back">Back</button>
+    <div class="tabs" role="tablist" aria-label="Spanish greetings">
+      <button type="button" role="tab" aria-selected="false" data-go="takers">Takers</button>
+      <button type="button" role="tab" aria-selected="true" data-go="stats">Statistics</button>
+    </div>
+    <section class="card" aria-labelledby="t-error"><h1 id="t-error">Statistics</h1><p class="quiz-title-line">Spanish greetings</p><p class="form-error" role="alert" data-icon="error"><span>This quiz belongs to someone else</span></p></section>
+  </div>
+</section>
+<section data-screen="takers" hidden>
+  <p class="mock-note">The Takers screen as built (ST-2.6), now under its tab.</p>
+  <div class="stack">
+    <button class="button ghost back" type="button" data-go="dashboard" data-icon="back">Back</button>
+    <div class="tabs" role="tablist" aria-label="World capitals">
+      <button type="button" role="tab" aria-selected="true" data-go="takers">Takers</button>
+      <button type="button" role="tab" aria-selected="false" data-go="stats">Statistics</button>
+    </div>
+    <section class="card" aria-labelledby="t-takers"><h1 id="t-takers">Takers</h1><p class="quiz-title-line">World capitals</p><div class="table-wrap"><table><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Score</th><th scope="col">Submitted at</th><th scope="col">Duration</th></tr></thead><tbody data-takers></tbody></table></div></section>
+  </div>
+</section>
+<section data-screen="dashboard" hidden>
+  <p class="mock-note">Takers on the card opens the quiz's results on the Takers tab, Statistics beside it. Each card also shows its average score.</p>
+  <div class="dashboard">
+    <header class="dashboard-head">
+      <div class="dashboard-title">
+        <h1 id="title-dashboard">My quizzes</h1>
+        <p class="muted">Create quizzes, share them and see who took them.</p>
+      </div>
+      <button class="button primary" type="button" data-icon="plus">Create quiz</button>
+    </header>
+    <ul class="my-quiz-list" aria-labelledby="title-dashboard" data-cards></ul>
+  </div>
+</section>
+  </main>
+</div>
+<script>
+(function () {
+  var screens = document.querySelectorAll('[data-screen]');
+  var tabs = document.querySelectorAll('.mock-bar [data-show]');
+  function show(id) {
+    screens.forEach(function (s) { s.hidden = s.getAttribute('data-screen') !== id; });
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-show') === id)); });
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-show')); }); });
+  // Any control in the mock-up with data-go="id" moves to that screen, as the real button would.
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]');
+    if (t && t.getAttribute('data-go')) { e.preventDefault(); show(t.getAttribute('data-go')); }
+  });
+  if (tabs.length) show(tabs[0].getAttribute('data-show'));
+  // shared/ui/icons.tsx, as strings
+  function svg(size, body, sw) { return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>'; }
+  var I = {
+    globe: svg(14, '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5Z"/>'),
+    lock: svg(14, '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/>'),
+    copy: svg(16, '<rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/>'),
+    plus: svg(16, '<path d="M12 5v14M5 12h14"/>', 2.6),
+    back: svg(16, '<path d="M15 5l-7 7 7 7"/>', 2.6),
+    next: svg(16, '<path d="M9 6l6 6-6 6"/>'),
+    error: svg(16, '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v6"/><path d="M12 16.5v.5"/>'),
+    chart: svg(16, '<path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.5" height="5.5" rx="1"/><rect x="10.25" y="8" width="3.5" height="9.5" rx="1"/><rect x="15.5" y="4" width="3.5" height="13.5" rx="1"/>'),
+    cross: svg(16, '<path d="M6 6l12 12M18 6L6 18"/>', 2.6),
+    check: svg(16, '<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3),
+    trash: svg(16, '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/>'),
+    quiz: svg(40, '<path d="M6.5 2.5h8l4 4v15h-12a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14.5 2.5v4h4"/><path d="M10 11a2.25 2.25 0 1 1 3 2.1c-.6.25-1 .8-1 1.4v.5"/><path d="M12 18v.25"/>', 1.6),
+    clock: svg(14, '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>'),
+    key: svg(24, '<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>'),
+    file: svg(16, '<path d="M6.5 2.5h8l4 4v15h-12a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14.5 2.5v4h4"/><path d="M9 13h6M9 17h6"/>'),
+    upload: svg(16, '<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/>')
+  };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function formError(text) { return '<p class="form-error" role="alert">' + I.error + '<span>' + esc(text) + '</span></p>'; }
+  function fill(selector, html) { document.querySelectorAll(selector).forEach(function (el) { el.innerHTML = html; }); }
+  document.querySelectorAll('[data-icon]').forEach(function (el) { el.insertAdjacentHTML('afterbegin', I[el.getAttribute('data-icon')]); });
+  document.querySelector('.header-actions > .nav-button').setAttribute('data-go', 'dashboard');
+
+  // World capitals: 63 submissions; per question how many got it wrong, left it blank, and the wrong answer most picked.
+  var N = 63;
+  var questions = [
+    [1, 'What is the capital of Australia?', 38, 2, 'Sydney', 31],
+    [2, 'What is the capital of Canada?', 14, 1, 'Toronto', 11],
+    [3, 'What is the capital of France?', 0, 0],
+    [4, 'What is the capital of Japan?', 1, 1],
+    [5, 'What is the capital of Brazil?', 19, 2, 'Rio de Janeiro', 16],
+    [6, 'What is the capital of Vietnam?', 6, 0, 'Ho Chi Minh City', 5],
+    [7, 'What is the capital of Switzerland?', 44, 4, 'Zurich', 23],
+    [8, 'What is the capital of Turkey?', 33, 1, 'Istanbul', 29],
+    [9, 'What is the capital of Egypt?', 3, 3],
+    [10, 'What is the capital of New Zealand?', 25, 3, 'Auckland', 21]
+  ].sort(function (a, b) { return b[2] - a[2] || a[0] - b[0]; });
+  function item(q) {
+    var pct = Math.round(q[2] / N * 100);
+    var detail = q[2] === 0 ? 'Nobody got it wrong' : '<strong>' + q[2] + ' of ' + N + '</strong> wrong' + (q[3] ? ' · ' + q[3] + ' left it unanswered' : '') + (q[4] ? ' · most picked wrong answer: <strong>' + esc(q[4]) + '</strong> (' + q[5] + ')' : '');
+    return '<li class="wrong-item"><span class="question-number">Question ' + q[0] + '</span><span class="wrong-rate' + (pct >= 50 ? ' high' : '') + '">' + pct + '%</span>' +
+      '<p class="question-text">' + esc(q[1]) + '</p><div class="wrong-bar" role="img" aria-label="' + pct + '% wrong"><span style="width:' + pct + '%"></span></div><p class="wrong-detail">' + detail + '</p></li>';
+  }
+  var expanded = false;
+  function drawLive() {
+    fill('[data-wrong="live"]', questions.slice(0, expanded ? 10 : 5).map(item).join(''));
+    fill('[data-more]', '<button class="button ghost small" type="button" data-toggle-more>' + (expanded ? 'Show the 5 most often wrong' : 'Show all 10 questions') + '</button>');
+  }
+  drawLive();
+  document.querySelector('[data-more]').addEventListener('click', function (e) {
+    if (e.target.closest('[data-toggle-more]')) { expanded = !expanded; drawLive(); }
+  });
+  fill('[data-wrong="all"]', questions.map(item).join(''));
+
+  function tiles(t) {
+    return t.map(function (x) { return '<div class="card stat-tile"><dt class="stat-label">' + x[0] + '</dt><dd class="stat-value">' + x[1] + '</dd></div>'; }).join('');
+  }
+  // 447 right answers of 630: 7.1 of 10 on average.
+  fill('[data-tiles="wc"]', tiles([['Average score', '7.1/10<small>71%</small>'], ['Submissions', '63'], ['Average duration', '3:12']]));
+  fill('[data-tiles="fb"]', tiles([['Average score', '8/8<small>100%</small>'], ['Submissions', '2'], ['Average duration', '4:43']]));
+
+  fill('[data-takers]', [['Lena Fischer', 'Account', '10/10', '12/13/26, 9:05:33 AM', '1:35'], ['Chloe', 'Guest', '8/10', '12/13/26, 9:02:01 AM', '2:12'], ['Khoa Do', 'Account', '5/10', '12/13/26, 8:41:20 AM', '2:49'], ['Ella Wright', 'Account', '9/10', '12/13/26, 8:15:52 AM', '3:26']]
+    .map(function (r) { return '<tr><td>' + r.join('</td><td>') + '</td></tr>'; }).join(''));
+
+  fill('[data-cards]', [
+    ['World capitals', '10 questions · 5:00 time limit · 63 submissions · average 7.1/10'],
+    ['Fractions basics', '8 questions · 2 submissions · average 8/8'],
+    ['Photosynthesis check', '12 questions · 10:00 time limit · 0 submissions']
+  ].map(function (q, i) {
+    return '<li class="card my-quiz"><div class="my-quiz-head"><h2 class="my-quiz-title">' + q[0] + '</h2><span class="badge public">' + I.globe + 'Public</span></div>' +
+      '<p class="muted my-quiz-meta">' + q[1] + '</p><label class="toggle"><input type="checkbox"><span>Private</span></label>' +
+      '<div class="row-actions my-quiz-actions"><button class="button secondary" type="button" data-go="' + ['takers', 'none-wrong', 'empty'][i] + '">Takers</button><button class="button secondary" type="button">Edit</button><button class="button ghost danger" type="button">Delete</button></div></li>';
+  }).join(''));
+})();
+</script>
+</body>
+</html>

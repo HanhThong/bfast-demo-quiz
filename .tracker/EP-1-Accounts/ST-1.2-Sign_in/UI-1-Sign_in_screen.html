@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Quick Quiz</title>
+<style>
+/* ===== Quick Quiz base: services/web/src/index.css, shared/ui/app-header.css, shared/ui/field-error.css ===== */
+:root {
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --text: #1d1f33;
+  --muted: #5b5f7a;
+  --line: #dcdeeb;
+  --accent: #4338ca;
+  --accent-strong: #3730a3;
+  --accent-soft: #e8e7fb;
+  --accent-soft-strong: #d9d7f7;
+  --line-strong: #c4c7da;
+  --surface-soft: #f8f8fc;
+  --accent-text: #ffffff;
+  --right: #157347;
+  --right-soft: #e3f4ea;
+  --wrong: #b4232c;
+  --wrong-soft: #fbe7e8;
+  --warning: #8a5a00;
+  --warning-soft: #fff1d0;
+  --wrong-text: #ffffff;
+  --overlay: rgb(20 22 50 / 45%);
+  /* Each topic's colours: a quiz card's cover (a gradient from -a to -b, white on top) and its chip. */
+  --topic-general-a: #4338ca;
+  --topic-general-b: #7c73e6;
+  --topic-math-a: #6d28d9;
+  --topic-math-b: #a78bfa;
+  --topic-science-a: #0f766e;
+  --topic-science-b: #2bb3a3;
+  --topic-geography-a: #0369a1;
+  --topic-geography-b: #38a9e0;
+  --topic-history-a: #b45309;
+  --topic-history-b: #f0a33a;
+  --topic-languages-a: #be185d;
+  --topic-languages-b: #f06fa0;
+  --cover-glow: rgb(255 255 255 / 16%);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Corners: controls and notices, cards and popups, read-only labels. Nothing else. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  /* Heights: every single-line input, select, button and icon button; the large one for the home page's
+     PIN only; the small one for compact controls (.button.small, the formatting toolbar, chips, the avatar). */
+  --control-height: 40px;
+  --control-height-large: 52px;
+  --control-height-small: 32px;
+  --control-padding-x: 12px;
+  /* Between the fields of a form, and between a label and its field (or a hint or error under it). */
+  --form-gap: 16px;
+  --label-gap: 4px;
+  /* Spacing: every gap, padding and margin is one of these steps of a 4 px grid... */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  /* ...and these say what a step is for. The page: its side padding (the bar's too, so the two line
+     up), the space under the bar and at the foot. */
+  --page-gutter: var(--space-4);
+  --page-top: var(--space-8);
+  --page-bottom: var(--space-12);
+  /* Between a page's sections, and between the parts of a card (a head, a form, a footer). */
+  --section-gap: var(--space-6);
+  /* Between the cards of a list or a grid, and the blocks of a page's stack. */
+  --stack-gap: var(--space-4);
+  /* Inside every card; the sign-in card's two halves have the large one. */
+  --card-padding: var(--space-6);
+  --card-padding-large: var(--space-8);
+  /* A heading and the line under it (a subtitle, the quiz's name). */
+  --title-gap: var(--space-2);
+  /* A row of buttons: between them, and above them. */
+  --actions-gap: var(--space-2);
+  --heading-size: 1.5rem;
+  /* A question's formatted text: the three sizes besides normal (docs/api.md). */
+  --text-size-small: 0.875em;
+  --text-size-large: 1.25em;
+  --text-size-xlarge: 1.5em;
+  /* Page widths (the content, without the gutters): every screen, the home page and the "My quizzes"
+     dashboard, and the sign-in card. */
+  --page-width: 760px;
+  --page-width-wide: 1120px;
+  --page-width-auth: 960px;
+  /* The sign-in screen's branded side. */
+  --brand-panel: linear-gradient(150deg, var(--accent-strong), var(--accent) 45%, var(--topic-general-b));
+  --brand-panel-text: color-mix(in srgb, var(--accent-text) 82%, transparent);
+  --shadow: 0 1px 2px rgb(20 22 50 / 6%), 0 4px 16px rgb(20 22 50 / 5%);
+  --shadow-bar: 0 1px 2px rgb(20 22 50 / 4%);
+  --shadow-raised: 0 1px 2px rgb(20 22 50 / 8%), 0 8px 24px rgb(20 22 50 / 10%);
+  --shadow-button: 0 1px 2px rgb(20 22 50 / 12%);
+  --transition: 120ms ease;
+  --shadow-popup: 0 12px 40px rgb(20 22 50 / 25%);
+  color-scheme: light;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-digits: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+/* Japanese reads better a little looser, and never breaks a word mid-way. */
+:lang(ja) {
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+}
+h1 {
+  font-size: var(--heading-size);
+}
+h2 {
+  font-size: 1.15rem;
+}
+p {
+  margin: 0 0 var(--space-2);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app {
+  /* The bar above takes the same width, so the two share their edges. */
+  --page-max: var(--page-width);
+  min-height: 100vh;
+}
+.app:has(> .main > .home),
+.app:has(> .main > .dashboard) {
+  --page-max: var(--page-width-wide);
+}
+.app:has(> .main > .auth) {
+  --page-max: var(--page-width-auth);
+}
+/* The page's width and gutters, so the bar's contents line up with the page below on every screen. */
+.app-header-inner,
+.main {
+  max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+.main {
+  padding-block: var(--page-top) var(--page-bottom);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--card-padding);
+}
+/* The card's padding is its whole edge: a paragraph's own margin never adds to it. */
+.card > :last-child {
+  margin-bottom: 0;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.section-head h1 {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: var(--label-gap) 0 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+.button.secondary {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.secondary:hover:not(:disabled) {
+  background: var(--accent-soft-strong);
+}
+.button.ghost {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.button.ghost:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+.button.danger {
+  color: var(--wrong);
+}
+.button.ghost.danger:hover:not(:disabled) {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+.button.danger-fill {
+  background: var(--wrong);
+  color: var(--wrong-text);
+}
+.button.small {
+  min-height: var(--control-height-small);
+  padding: 0 var(--control-padding-x);
+  font-size: 0.875rem;
+}
+.button.back {
+  align-self: flex-start;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.icon-button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+/* A quiet action beside a field. */
+.icon-button.ghost-icon {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-button.ghost-icon:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--text);
+}
+.icon-button.danger:hover:not(:disabled) {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* A row of buttons. What is above it says how far: a card's footer, a popup's foot. */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--actions-gap);
+}
+.row-actions.end {
+  justify-content: flex-end;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+}
+/* Fields stacked straight inside a card, with no .form around them, are spaced like a form's. */
+.card > .field + .field {
+  margin-top: var(--form-gap);
+}
+/* A hint or an error under a field sits as far below it as the label sits above it: the field's own
+   gap is that distance. */
+.field > .hint,
+.field > .field-error {
+  margin-top: 0;
+}
+.field label {
+  font-weight: 600;
+}
+/* The editor's answer inputs sit in no .field, so they are named beside it. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+/* The height is the token's, never padding plus line height: a larger font keeps the field 40 px. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.option-editor input[type='text'] {
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+}
+/* Two lines to start. */
+.field textarea {
+  display: block;
+  min-height: max(var(--control-height), calc(2lh + 18px));
+  padding: var(--space-2) var(--control-padding-x);
+  resize: vertical;
+}
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+.field input:not([type='checkbox'], [type='radio']):hover,
+.field textarea:hover,
+.option-editor input[type='text']:hover {
+  border-color: var(--line-strong);
+}
+/* In place of the page-wide focus outline. */
+.field input:not([type='checkbox'], [type='radio']):focus-visible,
+.field textarea:focus-visible,
+.option-editor input[type='text']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+/* Wrong stays red under the pointer: as specific as the hover rule above, and later, so it wins. */
+.field input:not([type='checkbox'], [type='radio'])[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.field textarea[aria-invalid='true']:hover {
+  border-color: var(--wrong);
+}
+.short-input {
+  max-width: 10rem;
+}
+/* A segmented control: the track is a panel, so it takes a card's corner. */
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+}
+.tabs [role='tab'] {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.tabs [role='tab']:hover {
+  color: var(--text);
+}
+.tabs [role='tab'][aria-selected='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-button);
+}
+/* Drawn alike by several screens. */
+.quiz-title-line {
+  color: var(--muted);
+  font-weight: 600;
+}
+.question-number {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.question-text {
+  font-size: 1.05rem;
+}
+.submit-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.submit-bar > p {
+  margin: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  /* A phone: the page closer to the bar, every card (the sign-in card's halves too) as far in from its
+     edge as the page is from the screen's, and a little less between sections. */
+  :root {
+    --page-top: var(--space-4);
+    --section-gap: var(--space-5);
+    --card-padding: var(--space-4);
+    --card-padding-large: var(--space-4);
+  }
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-bar);
+}
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  cursor: pointer;
+}
+/* Decoration only: the button is named by its aria-label. */
+.brand::before {
+  content: 'Q';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--accent-text);
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-button);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.nav-button,
+.language-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.nav-button:hover,
+.language-button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+.nav-button[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.sign-up {
+  margin-inline-start: var(--space-1);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--line);
+}
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent-soft-strong));
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.user-name {
+  max-width: 16ch;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .app-header-inner {
+    min-height: 56px;
+    gap: var(--space-2);
+  }
+  /* The words stay as the buttons' accessible names: .visually-hidden's rule, on a phone only. */
+  .nav-button .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .brand {
+    gap: var(--space-2);
+    font-size: 1.05rem;
+  }
+  .header-actions {
+    gap: 0;
+  }
+  .nav-button,
+  .language-button {
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+  }
+  /* The globe and the code say it is the language; the arrow is the one part a phone can spare. */
+  .language-button > svg:last-child {
+    display: none;
+  }
+  .user-name {
+    display: none;
+  }
+  /* A phone keeps Sign in, as a word; Sign up is the login form's second tab, one tap further. */
+  .button.sign-up,
+  .nav-button.sign-in > svg {
+    display: none;
+  }
+  .account {
+    gap: var(--space-1);
+    margin-inline-start: var(--space-1);
+    padding-inline-start: var(--space-2);
+  }
+}
+.field-error,
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--label-gap) 0 0;
+  color: var(--wrong);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+/* A notice of its own: the gap of whatever holds it is its distance. */
+.form-error {
+  margin: 0;
+  padding: var(--space-2) var(--control-padding-x);
+  border-radius: var(--radius-control);
+  background: var(--wrong-soft);
+}
+.field-error svg,
+.form-error svg {
+  flex: none;
+  margin-top: 2px; /* optical: centres the icon on the first line */
+}
+/* ===== Mock-up chrome (not part of the product): the screen switcher ===== */
+.mock-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:#14162e;color:#c9cbe0;font:600 13px/1.3 var(--font-body)}
+.mock-bar .mock-label{margin-right:4px;color:#8f92b3;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.mock-bar button{border:1px solid #33365a;background:transparent;color:#c9cbe0;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
+.mock-bar button:hover{background:#24274a}
+.mock-bar button[aria-pressed="true"]{background:#e8e7fb;border-color:#e8e7fb;color:#14162e}
+.mock-bar .mock-ticket{margin-left:auto;color:#8f92b3;font-weight:500}
+.mock-bar + .app .app-header{top:0}
+.mock-note{max-width:calc(var(--page-max, 760px) + 2 * var(--page-gutter));margin:12px auto 0;padding:0 var(--page-gutter);color:var(--muted);font-size:.8125rem}
+[data-screen][hidden]{display:none !important}
+/* ===== Page-specific CSS goes below (copied from the feature's .css, trimmed to what is used) ===== */
+
+/* Icons drawn from one inline sprite (shared/ui/icons.tsx): stroke settings inherit into <use>. */
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* The kit's .app:has(> .main > .auth) rule, one level down: each screen sits in a <section>. */
+.app:has(> .main > [data-screen]:not([hidden]) > .auth){--page-max:var(--page-width-auth)}
+.app:has(> .main > [data-screen]:not([hidden]) > .dashboard){--page-max:var(--page-width-wide)}
+.account[hidden]{display:none}
+.main .mock-note{max-width:none;margin:0 0 var(--space-3);padding:0}
+/* ===== features/auth/auth.css ===== */
+.card.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  padding: 0;
+  overflow: hidden;
+}
+.auth-pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+  padding: var(--card-padding-large);
+  background:
+    radial-gradient(circle at 100% 0%, var(--cover-glow) 0 20%, transparent 20.5%),
+    radial-gradient(circle at 0% 100%, var(--cover-glow) 0 26%, transparent 26.5%),
+    var(--brand-panel);
+  color: var(--accent-text);
+}
+.auth-pitch p {
+  margin: 0;
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.auth-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-control);
+  background: var(--cover-glow);
+  font-size: 1.25rem;
+}
+.auth-pitch-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--title-gap);
+}
+.auth-pitch-title {
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.auth-pitch-lead {
+  color: var(--brand-panel-text);
+  font-size: 1.0625rem;
+}
+.auth-benefits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.auth-benefit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'icon title'
+    'icon text';
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.auth-benefit-icon {
+  grid-area: icon;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: var(--radius-control);
+  background: var(--cover-glow);
+}
+.auth-benefit-title {
+  grid-area: title;
+  align-self: end;
+  font-weight: 700;
+}
+.auth-benefit-text {
+  grid-area: text;
+  align-self: start;
+  color: var(--brand-panel-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.auth-main {
+  display: flex;
+  flex-direction: column;
+  padding: var(--card-padding-large);
+}
+.auth-head {
+  margin-bottom: var(--section-gap);
+}
+.auth-head h1 {
+  margin-bottom: var(--title-gap);
+  text-wrap: balance;
+}
+.auth-main .tabs {
+  margin-bottom: var(--form-gap);
+}
+.auth-note {
+  margin: var(--section-gap) 0 0;
+  padding-top: var(--section-gap);
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+.auth-welcome {
+  margin: 0;
+  text-wrap: pretty;
+}
+.input-adorned {
+  position: relative;
+}
+.input-icon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: var(--control-padding-x);
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  pointer-events: none;
+  transition: color var(--transition);
+}
+.input-adorned:focus-within .input-icon {
+  color: var(--accent);
+}
+.field .input-adorned input:not([type='checkbox'], [type='radio']) {
+  padding-inline-start: calc(var(--control-padding-x) + 28px);
+}
+.field .input-adorned.with-action input:not([type='checkbox'], [type='radio']) {
+  padding-inline-end: var(--control-height);
+}
+.input-adorned input::-ms-reveal {
+  display: none;
+}
+.icon-button.input-action {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+  width: calc(var(--control-height) - 2px);
+  height: calc(var(--control-height) - 2px);
+}
+.icon-button.input-action:focus-visible {
+  outline-offset: -3px;
+}
+.icon-button.input-action[aria-pressed='true'] {
+  color: var(--accent);
+}
+.button.auth-submit {
+  width: 100%;
+}
+@media (max-width: 520px) {
+  .card.auth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-pitch {
+    background:
+      radial-gradient(circle at 100% 0%, var(--cover-glow) 0 30%, transparent 30.5%),
+      var(--brand-panel);
+  }
+  .auth-pitch .auth-brand {
+    display: none;
+  }
+  .auth-pitch-title {
+    font-size: 1.25rem;
+  }
+  .auth-pitch-lead {
+    font-size: 0.9375rem;
+  }
+  .auth-benefits {
+    display: none;
+  }
+}
+/* ===== features/my-quizzes/my-quizzes.css ===== */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+.dashboard-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+}
+.dashboard-title h1 {
+  margin-bottom: var(--title-gap);
+}
+.dashboard-title p {
+  margin: 0;
+}
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: var(--stack-gap);
+  margin: 0;
+}
+.stat-tile {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+.stat-label {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.stat-value {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.my-quiz-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.my-quiz-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: var(--stack-gap);
+}
+.my-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  transition: box-shadow var(--transition), border-color var(--transition);
+}
+.my-quiz:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-raised);
+}
+.my-quiz-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.my-quiz-title {
+  margin: 0;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+.my-quiz-meta {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.badge.public,
+.badge.private {
+  flex: none;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.badge.public {
+  background: var(--bg);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.badge.private {
+  background: var(--text);
+  color: var(--surface);
+}
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+.toggle input {
+  flex: none;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.pin-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--control-padding-x);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+}
+.pin-label,
+.pin-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pin-copied {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+}
+.pin {
+  font-size: 1.25rem;
+  letter-spacing: 0.15em;
+  font-variant-numeric: tabular-nums;
+}
+.my-quiz > .toggle {
+  margin-top: auto;
+}
+.my-quiz-actions {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+.my-quiz-actions .danger {
+  margin-inline-start: auto;
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--title-gap);
+  padding-block: var(--space-8);
+  text-align: center;
+}
+.empty-state p {
+  margin: 0;
+  max-width: 36rem;
+}
+.empty-state .button {
+  margin-top: calc(var(--form-gap) - var(--title-gap));
+}
+.empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: calc(var(--space-4) - var(--title-gap));
+  border-radius: var(--radius-card);
+  background: var(--bg);
+  color: var(--muted);
+}
+.empty-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+</style>
+</head>
+<body>
+<nav class="mock-bar" aria-label="Mock-up screens">
+  <span class="mock-label">Screens</span>
+  <button type="button" data-show="form">Sign in form</button>
+  <button type="button" data-show="filled">Filled in</button>
+  <button type="button" data-show="empty">Nothing typed</button>
+  <button type="button" data-show="wrong">Wrong password (AC-1.2.1)</button>
+  <button type="button" data-show="unknown">Unknown email (AC-1.2.1)</button>
+  <button type="button" data-show="locked">Locked out (429)</button>
+  <button type="button" data-show="sending">Signing in</button>
+  <button type="button" data-show="failed">Server unreachable</button>
+  <button type="button" data-show="done">Signed in · My quizzes</button>
+  <button type="button" data-show="reloaded">After reload (AC-1.2.2)</button>
+  <span class="mock-ticket">ST-1.2 · Sign in</span>
+</nav>
+<div class="app">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <button class="brand" type="button" aria-label="Home" data-go="">Quick Quiz</button>
+      <nav class="header-actions">
+        <button class="nav-button" type="button" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span class="nav-label">My quizzes</span>
+        </button>
+        <button class="language-button" type="button" aria-label="Language: English">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>EN</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="account">
+          <span class="avatar" aria-hidden="true">MN</span>
+          <span class="user-name">Mai Nguyen</span>
+          <button class="nav-button" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+            <span class="nav-label">Sign out</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="main">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.7 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.5 9.5 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-err" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4.5 1.5L5 15 16.5 3.5Z"/><path d="M14.5 5.5l3 3"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 20.5h17"/><rect x="5" y="12" width="3.5" height="5.5" rx="1"/><rect x="10.25" y="8" width="3.5" height="9.5" rx="1"/><rect x="15.5" y="4" width="3.5" height="13.5" rx="1"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path stroke-width="2.6" d="M12 5v14M5 12h14"/></symbol><symbol id="i-quiz" viewBox="0 0 24 24"><g stroke-width="1.6"><path d="M6.5 2.5h8l4 4v15h-12a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14.5 2.5v4h4"/><path d="M10 11a2.25 2.25 0 1 1 3 2.1c-.6.25-1 .8-1 1.4v.5"/><path d="M12 18v.25"/></g></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5Z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol></svg>
+    <template id="tpl-login"><section class="card auth" aria-labelledby="__U__-title"><div class="auth-pitch"><p class="auth-brand"><span class="auth-mark" aria-hidden="true">Q</span>Quick Quiz</p><div class="auth-pitch-text"><p class="auth-pitch-title">Quizzes for your class, ready in minutes</p><p class="auth-pitch-lead">Write a quiz, share it with your students and see how they did.</p></div><ul class="auth-benefits" aria-label="What you can do"><li class="auth-benefit"><span class="auth-benefit-icon" aria-hidden="true"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-pen"/></svg></span><span class="auth-benefit-title">Rich questions</span><span class="auth-benefit-text">Format the text and add an image to any question.</span></li><li class="auth-benefit"><span class="auth-benefit-icon" aria-hidden="true"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-key"/></svg></span><span class="auth-benefit-title">Private sharing</span><span class="auth-benefit-text">Hand out a 6-digit PIN to share a quiz privately.</span></li><li class="auth-benefit"><span class="auth-benefit-icon" aria-hidden="true"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="auth-benefit-title">Every score</span><span class="auth-benefit-text">See who took each quiz and what they scored.</span></li></ul></div><div class="auth-main"><div class="auth-head"><h1 id="__U__-title">Sign in to manage your quizzes</h1><p class="muted auth-welcome">Welcome back. Enter your email and password.</p></div><div class="tabs" role="tablist" aria-label="Sign in or sign up"><button id="__U__-tab-login" type="button" role="tab" aria-selected="true" aria-controls="__U__-panel">Sign in</button><button id="__U__-tab-register" type="button" role="tab" aria-selected="false" aria-controls="__U__-panel">Sign up</button></div><div id="__U__-panel" role="tabpanel" aria-labelledby="__U__-tab-login"><form class="form" novalidate data-mode="login"><div class="field" data-field="email"><label for="__U__-email">Email</label><div class="input-adorned"><span class="input-icon" aria-hidden="true"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-mail"/></svg></span><input id="__U__-email" name="email" type="email" autocomplete="email" placeholder="name@example.com"></div></div><div class="field" data-field="password"><label for="__U__-password">Password</label><div class="input-adorned with-action"><span class="input-icon" aria-hidden="true"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-lock"/></svg></span><input id="__U__-password" name="password" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="icon-button ghost-icon input-action" aria-controls="__U__-password" aria-pressed="false"><svg class="ic" width="18" height="18" aria-hidden="true"><use href="#i-eye"/></svg><span class="visually-hidden">Show password</span></button></div></div><button class="button primary auth-submit" type="submit">Sign in<svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-chev"/></svg></button></form></div><p class="muted auth-note">Taking a quiz needs no account: players only type their name.</p></div></section></template>
+    <template id="tpl-dash"><section class="dashboard" aria-labelledby="__U__-title"><header class="dashboard-head"><div class="dashboard-title"><h1 id="__U__-title">My quizzes</h1><p class="muted">Create quizzes, share them and see who took them.</p></div><button class="button primary" type="button"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>Create quiz</button></header><dl class="stat-tiles" aria-label="Summary"><div class="card stat-tile"><dt class="stat-label">Quizzes</dt><dd class="stat-value">3</dd></div><div class="card stat-tile"><dt class="stat-label">Private quizzes</dt><dd class="stat-value">1</dd></div><div class="card stat-tile"><dt class="stat-label">Submissions</dt><dd class="stat-value">46</dd></div><div class="card stat-tile"><dt class="stat-label">Questions</dt><dd class="stat-value">30</dd></div></dl><ul class="my-quiz-list" aria-labelledby="__U__-title"><li class="card my-quiz" aria-labelledby="__U__-q0"><div class="my-quiz-head"><h2 id="__U__-q0" class="my-quiz-title">World capitals</h2><span class="badge private"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-lock"/></svg>Private</span></div><p class="muted my-quiz-meta">12 questions · 10:00 time limit · 23 submissions</p><div class="pin-box"><span class="pin-label"><span class="muted">PIN:</span><strong class="pin">482915</strong></span><span class="pin-actions"><button class="button secondary small" type="button"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button><button class="button secondary small" type="button">Change PIN</button></span></div><label class="toggle"><input type="checkbox" checked><span>Private</span></label><div class="row-actions my-quiz-actions"><button class="button secondary" type="button">Takers</button><button class="button secondary" type="button">Edit</button><button class="button ghost danger" type="button">Delete</button></div></li><li class="card my-quiz" aria-labelledby="__U__-q1"><div class="my-quiz-head"><h2 id="__U__-q1" class="my-quiz-title">Fractions basics</h2><span class="badge public"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-globe"/></svg>Public</span></div><p class="muted my-quiz-meta">8 questions · 14 submissions</p><label class="toggle"><input type="checkbox"><span>Private</span></label><div class="row-actions my-quiz-actions"><button class="button secondary" type="button">Takers</button><button class="button secondary" type="button">Edit</button><button class="button ghost danger" type="button">Delete</button></div></li><li class="card my-quiz" aria-labelledby="__U__-q2"><div class="my-quiz-head"><h2 id="__U__-q2" class="my-quiz-title">The water cycle</h2><span class="badge public"><svg class="ic" width="14" height="14" aria-hidden="true"><use href="#i-globe"/></svg>Public</span></div><p class="muted my-quiz-meta">10 questions · 5:00 time limit · 9 submissions</p><label class="toggle"><input type="checkbox"><span>Private</span></label><div class="row-actions my-quiz-actions"><button class="button secondary" type="button">Takers</button><button class="button secondary" type="button">Edit</button><button class="button ghost danger" type="button">Delete</button></div></li></ul></section></template>
+    <section data-screen="form" data-header="form"><p class="mock-note">Try it: mai.nguyen@example.com with maths2026 signs in; any other pair is refused the same way.</p><div data-tpl="tpl-login" data-uid="l-form"></div></section>
+    <section data-screen="filled" data-header="form" hidden><div data-tpl="tpl-login" data-uid="l-filled" data-state='{"v": {"email": "mai.nguyen@example.com", "password": "maths2026"}}'></div></section>
+    <section data-screen="empty" data-header="form" hidden><p class="mock-note">Signing in only checks that something was typed; the API says whether it is right.</p><div data-tpl="tpl-login" data-uid="l-empty" data-state='{"e": {"email": "EMAIL_REQUIRED", "password": "PASSWORD_REQUIRED"}}'></div></section>
+    <section data-screen="wrong" data-header="form" hidden><p class="mock-note">401 INVALID_CREDENTIALS: the form stays, with what was typed.</p><div data-tpl="tpl-login" data-uid="l-wrong" data-state='{"v": {"email": "mai.nguyen@example.com", "password": "maths2025"}, "f": "INVALID_CREDENTIALS"}'></div></section>
+    <section data-screen="unknown" data-header="form" hidden><p class="mock-note">An email with no account gets the very same status and message, so nobody can probe which emails are registered.</p><div data-tpl="tpl-login" data-uid="l-unknown" data-state='{"v": {"email": "mai.ngyuen@example.com", "password": "maths2026"}, "f": "INVALID_CREDENTIALS"}'></div></section>
+    <section data-screen="locked" data-header="form" data-locked hidden><p class="mock-note">After 10 failed sign-ins to one email within 10 minutes the API answers 429 SIGN_IN_LOCKED with Retry-After. The form shows the message and stays usable; trying again before the wait is over gets the same answer.</p><div data-tpl="tpl-login" data-uid="l-locked" data-state='{"v": {"email": "mai.nguyen@example.com", "password": "maths2024"}, "f": "SIGN_IN_LOCKED"}'></div></section>
+    <section data-screen="sending" data-header="form" hidden><p class="mock-note">While the request runs the button is disabled.</p><div data-tpl="tpl-login" data-uid="l-sending" data-state='{"v": {"email": "mai.nguyen@example.com", "password": "maths2026"}, "busy": 1}'></div></section>
+    <section data-screen="failed" data-header="form" hidden><div data-tpl="tpl-login" data-uid="l-failed" data-state='{"v": {"email": "mai.nguyen@example.com", "password": "maths2026"}, "f": "GENERIC"}'></div></section>
+    <section data-screen="done" data-header="user" hidden><p class="mock-note">Signed in: the screen that asked for it (My quizzes) shows, and the header shows the name and Sign out.</p><div data-tpl="tpl-dash" data-uid="l-dash"></div></section>
+    <section data-screen="reloaded" data-header="user" hidden><p class="mock-note">The page was reloaded: the session comes back from localStorage (quiz.session), so the name and Sign out still show — until Sign out, or the token’s 7 days are up.</p><div data-tpl="tpl-dash" data-uid="l-dash2"></div></section>
+  </main>
+</div>
+<script>
+(function () {
+  var screens = document.querySelectorAll('[data-screen]');
+  var tabs = document.querySelectorAll('.mock-bar [data-show]');
+  function show(id) {
+    screens.forEach(function (s) { s.hidden = s.getAttribute('data-screen') !== id; });
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-show') === id)); });
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-show')); }); });
+  // Any control in the mock-up with data-go="id" moves to that screen, as the real button would.
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]');
+    if (t && t.getAttribute('data-go')) { e.preventDefault(); show(t.getAttribute('data-go')); }
+  });
+  if (tabs.length) show(tabs[0].getAttribute('data-show'));
+    /* ---- Page behaviour (mock-up): header per screen, the eye buttons, and forms that check as the app does. ---- */
+  var CFG = {"signOut": "form", "dashboard": "done", "login": "form", "takenEmail": "", "email": "mai.nguyen@example.com", "password": "maths2026"};
+  var account = document.querySelector('.app-header .account');
+  var myQuizzesBtn = document.querySelector('.app-header .header-actions > .nav-button');
+  var signOutBtn = account.querySelector('.nav-button');
+  signOutBtn.setAttribute('data-go', CFG.signOut);
+  function current() { return document.querySelector('[data-screen]:not([hidden])'); }
+  /* AppHeader: signed in shows the name and Sign out; on the login form (signed out) the account block is not drawn. */
+  function syncHeader() {
+    var s = current();
+    var signedIn = s && s.getAttribute('data-header') === 'user';
+    account.hidden = !signedIn;
+    myQuizzesBtn.setAttribute('data-go', signedIn ? CFG.dashboard : CFG.login);
+  }
+  function go(id) { show(id); syncHeader(); }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-go], .mock-bar [data-show]')) syncHeader();
+    var eye = e.target.closest('.input-action');
+    if (eye) setShown(eye, eye.getAttribute('aria-pressed') !== 'true');
+  });
+  var MSG = {"EMAIL_REQUIRED": "Enter your email", "INVALID_EMAIL": "That email address is not valid", "EMAIL_TAKEN": "An account with this email already exists", "PASSWORD_REQUIRED": "Enter your password", "PASSWORD_TOO_SHORT": "The password needs at least 8 characters", "PASSWORD_NEEDS_DIGIT": "The password needs at least one digit", "PASSWORD_NEEDS_LETTER": "The password needs at least one letter", "PASSWORD_CONFIRM_REQUIRED": "Type the password again", "PASSWORDS_DIFFERENT": "The two passwords are different", "INVALID_DISPLAY_NAME": "The display name needs 2–32 characters", "INVALID_CREDENTIALS": "Wrong email or password", "SIGN_IN_LOCKED": "Too many wrong passwords. Try again in a few minutes", "GENERIC": "Something went wrong, please try again"};
+  /* features/auth/auth-rules.ts */
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function checkEmail(v) { v = v.trim(); if (v === '') return 'EMAIL_REQUIRED'; return EMAIL.test(v) ? null : 'INVALID_EMAIL'; }
+  function checkRegister(f) {
+    var e = {};
+    var n = f.displayName.trim().length;
+    if (n < 2 || n > 32) e.displayName = 'INVALID_DISPLAY_NAME';
+    var m = checkEmail(f.email); if (m) e.email = m;
+    if (f.password.length < 8) e.password = 'PASSWORD_TOO_SHORT';
+    else if (!/\d/.test(f.password)) e.password = 'PASSWORD_NEEDS_DIGIT';
+    else if (!/\p{L}/u.test(f.password)) e.password = 'PASSWORD_NEEDS_LETTER';
+    if (f.confirmPassword === '') e.confirmPassword = 'PASSWORD_CONFIRM_REQUIRED';
+    else if (f.confirmPassword !== f.password) e.confirmPassword = 'PASSWORDS_DIFFERENT';
+    return e;
+  }
+  function checkLogin(f) {
+    var e = {};
+    if (f.email.trim() === '') e.email = 'EMAIL_REQUIRED';
+    if (f.password === '') e.password = 'PASSWORD_REQUIRED';
+    return e;
+  }
+  function errorNode(tag, cls, text) {
+    var p = document.createElement('p');
+    p.className = cls;
+    p.innerHTML = '<svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-err"/></svg><span></span>';
+    p.querySelector('span').textContent = text;
+    return p;
+  }
+  function render(form, errors, failure) {
+    form.querySelectorAll('[data-field]').forEach(function (fd) {
+      var name = fd.getAttribute('data-field');
+      var input = fd.querySelector('input');
+      var old = fd.querySelector('.field-error');
+      if (old) old.remove();
+      var ids = (input.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && !/-error$/.test(x); });
+      if (errors[name]) {
+        var p = errorNode('p', 'field-error', MSG[errors[name]]);
+        p.id = input.id + '-error';
+        fd.appendChild(p);
+        ids.push(p.id);
+        input.setAttribute('aria-invalid', 'true');
+      } else input.removeAttribute('aria-invalid');
+      if (ids.length) input.setAttribute('aria-describedby', ids.join(' ')); else input.removeAttribute('aria-describedby');
+    });
+    var fe = form.querySelector('.form-error');
+    if (fe) fe.remove();
+    if (failure !== undefined) {
+      var n = errorNode('p', 'form-error', failure === null ? MSG.GENERIC : MSG[failure]);
+      n.setAttribute('role', 'alert');
+      form.insertBefore(n, form.querySelector('.auth-submit'));
+    }
+  }
+  /* Each screen's card is drawn from one <template> (the same markup the React component renders), then put in its state. */
+  function setShown(eye, on) {
+    var input = document.getElementById(eye.getAttribute('aria-controls'));
+    eye.setAttribute('aria-pressed', String(on));
+    input.type = on ? 'text' : 'password';
+    eye.querySelector('use').setAttribute('href', on ? '#i-eyeoff' : '#i-eye');
+  }
+  document.querySelectorAll('[data-tpl]').forEach(function (slot) {
+    var uid = slot.getAttribute('data-uid');
+    var holder = document.createElement('div');
+    holder.innerHTML = document.getElementById(slot.getAttribute('data-tpl')).innerHTML.split('__U__').join(uid);
+    var card = holder.firstElementChild;
+    slot.replaceWith(card);
+    var st = JSON.parse(slot.getAttribute('data-state') || '{}');
+    var form = card.querySelector('form[data-mode]');
+    if (!form) return;
+    Object.keys(st.v || {}).forEach(function (k) { form.querySelector('input[name="' + k + '"]').value = st.v[k]; });
+    (st.shown || []).forEach(function (k) { setShown(form.querySelector('[data-field="' + k + '"] .input-action'), true); });
+    render(form, st.e || {}, st.f === 'GENERIC' ? null : st.f);
+    if (st.busy) form.querySelector('.auth-submit').disabled = true;
+  });
+  document.querySelectorAll('form[data-mode]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = {};
+      form.querySelectorAll('input[name]').forEach(function (i) { f[i.name] = i.value; });
+      var reg = form.getAttribute('data-mode') === 'register';
+      var errors = reg ? checkRegister(f) : checkLogin(f);
+      render(form, errors);
+      if (Object.keys(errors).length) return;
+      var button = form.querySelector('.auth-submit');
+      button.disabled = true;
+      setTimeout(function () {
+        button.disabled = false;
+        if (reg && CFG.takenEmail && f.email.trim().toLowerCase() === CFG.takenEmail) { render(form, { email: 'EMAIL_TAKEN' }); return; }
+        if (!reg && form.closest('[data-locked]')) { render(form, {}, 'SIGN_IN_LOCKED'); return; }
+        if (!reg && !(f.email.trim().toLowerCase() === CFG.email && f.password === CFG.password)) { render(form, {}, 'INVALID_CREDENTIALS'); return; }
+        go(CFG.dashboard);
+      }, 600);
+    });
+  });
+  syncHeader();
+})();
+</script>
+</body>
+</html>

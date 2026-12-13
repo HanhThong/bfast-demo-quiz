@@ -8,3 +8,15 @@
 - field: status
 - from: todo
 - to: done
+
+## 2026-12-13T03:27:43.658Z — Demo User — designed
+
+> Added the “Sign out” UI design.
+>
+> Added over the BFAST MCP server.
+
+## 2026-12-13T03:27:52.218Z — Demo User — designed
+
+> Updated the “Sign out” UI design.
+>
+> Updated over the BFAST MCP server.

@@ -8,3 +8,15 @@
 - field: status
 - from: todo
 - to: done
+
+## 2026-12-13T03:32:04.177Z — Demo User — designed
+
+> Added the “My quizzes: public or private” UI design.
+>
+> Added over the BFAST MCP server.
+
+## 2026-12-13T03:32:16.592Z — Demo User — designed
+
+> Updated the “My quizzes: public or private” UI design.
+>
+> Updated over the BFAST MCP server.

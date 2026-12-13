@@ -8,3 +8,15 @@
 - field: status
 - from: todo
 - to: done
+
+## 2026-12-13T03:31:44.816Z — Demo User — designed
+
+> Added the “Timed quiz: countdown and auto-submit” UI design.
+>
+> Added over the BFAST MCP server.
+
+## 2026-12-13T03:31:56.991Z — Demo User — designed
+
+> Updated the “Timed quiz: countdown and auto-submit” UI design.
+>
+> Updated over the BFAST MCP server.

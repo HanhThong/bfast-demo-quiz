@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interface language · Quick Quiz</title>
+<style>
+/* ===== Quick Quiz base: services/web/src/index.css, shared/ui/app-header.css, shared/ui/field-error.css ===== */
+:root {
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --text: #1d1f33;
+  --muted: #5b5f7a;
+  --line: #dcdeeb;
+  --accent: #4338ca;
+  --accent-strong: #3730a3;
+  --accent-soft: #e8e7fb;
+  --accent-soft-strong: #d9d7f7;
+  --line-strong: #c4c7da;
+  --surface-soft: #f8f8fc;
+  --accent-text: #ffffff;
+  --right: #157347;
+  --right-soft: #e3f4ea;
+  --wrong: #b4232c;
+  --wrong-soft: #fbe7e8;
+  --warning: #8a5a00;
+  --warning-soft: #fff1d0;
+  --wrong-text: #ffffff;
+  --overlay: rgb(20 22 50 / 45%);
+  /* Each topic's colours: a quiz card's cover (a gradient from -a to -b, white on top) and its chip. */
+  --topic-general-a: #4338ca;
+  --topic-general-b: #7c73e6;
+  --topic-math-a: #6d28d9;
+  --topic-math-b: #a78bfa;
+  --topic-science-a: #0f766e;
+  --topic-science-b: #2bb3a3;
+  --topic-geography-a: #0369a1;
+  --topic-geography-b: #38a9e0;
+  --topic-history-a: #b45309;
+  --topic-history-b: #f0a33a;
+  --topic-languages-a: #be185d;
+  --topic-languages-b: #f06fa0;
+  --cover-glow: rgb(255 255 255 / 16%);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Corners: controls and notices, cards and popups, read-only labels. Nothing else. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  /* Heights: every single-line input, select, button and icon button; the large one for the home page's
+     PIN only; the small one for compact controls (.button.small, the formatting toolbar, chips, the avatar). */
+  --control-height: 40px;
+  --control-height-large: 52px;
+  --control-height-small: 32px;
+  --control-padding-x: 12px;
+  /* Between the fields of a form, and between a label and its field (or a hint or error under it). */
+  --form-gap: 16px;
+  --label-gap: 4px;
+  /* Spacing: every gap, padding and margin is one of these steps of a 4 px grid... */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  /* ...and these say what a step is for. The page: its side padding (the bar's too, so the two line
+     up), the space under the bar and at the foot. */
+  --page-gutter: var(--space-4);
+  --page-top: var(--space-8);
+  --page-bottom: var(--space-12);
+  /* Between a page's sections, and between the parts of a card (a head, a form, a footer). */
+  --section-gap: var(--space-6);
+  /* Between the cards of a list or a grid, and the blocks of a page's stack. */
+  --stack-gap: var(--space-4);
+  /* Inside every card; the sign-in card's two halves have the large one. */
+  --card-padding: var(--space-6);
+  --card-padding-large: var(--space-8);
+  /* A heading and the line under it (a subtitle, the quiz's name). */
+  --title-gap: var(--space-2);
+  /* A row of buttons: between them, and above them. */
+  --actions-gap: var(--space-2);
+  --heading-size: 1.5rem;
+  /* A question's formatted text: the three sizes besides normal (docs/api.md). */
+  --text-size-small: 0.875em;
+  --text-size-large: 1.25em;
+  --text-size-xlarge: 1.5em;
+  /* Page widths (the content, without the gutters): every screen, the home page and the "My quizzes"
+     dashboard, and the sign-in card. */
+  --page-width: 760px;
+  --page-width-wide: 1120px;
+  --page-width-auth: 960px;
+  /* The sign-in screen's branded side. */
+  --brand-panel: linear-gradient(150deg, var(--accent-strong), var(--accent) 45%, var(--topic-general-b));
+  --brand-panel-text: color-mix(in srgb, var(--accent-text) 82%, transparent);
+  --shadow: 0 1px 2px rgb(20 22 50 / 6%), 0 4px 16px rgb(20 22 50 / 5%);
+  --shadow-bar: 0 1px 2px rgb(20 22 50 / 4%);
+  --shadow-raised: 0 1px 2px rgb(20 22 50 / 8%), 0 8px 24px rgb(20 22 50 / 10%);
+  --shadow-button: 0 1px 2px rgb(20 22 50 / 12%);
+  --transition: 120ms ease;
+  --shadow-popup: 0 12px 40px rgb(20 22 50 / 25%);
+  color-scheme: light;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-digits: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+/* Japanese reads better a little looser, and never breaks a word mid-way. */
+:lang(ja) {
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+}
+h1 {
+  font-size: var(--heading-size);
+}
+h2 {
+  font-size: 1.15rem;
+}
+p {
+  margin: 0 0 var(--space-2);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app {
+  /* The bar above takes the same width, so the two share their edges. */
+  --page-max: var(--page-width);
+  min-height: 100vh;
+}
+.app:has(> .main > .home),
+.app:has(> .main > .dashboard) {
+  --page-max: var(--page-width-wide);
+}
+.app:has(> .main > .auth) {
+  --page-max: var(--page-width-auth);
+}
+/* The page's width and gutters, so the bar's contents line up with the page below on every screen. */
+.app-header-inner,
+.main {
+  max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+.main {
+  padding-block: var(--page-top) var(--page-bottom);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--card-padding);
+}
+/* The card's padding is its whole edge: a paragraph's own margin never adds to it. */
+.card > :last-child {
+  margin-bottom: 0;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.section-head h1 {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: var(--label-gap) 0 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+.button.secondary {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.secondary:hover:not(:disabled) {
+  background: var(--accent-soft-strong);
+}
+.button.ghost {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.button.ghost:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+.button.danger {
+  color: var(--wrong);
+}
+.button.ghost.danger:hover:not(:disabled) {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+.button.danger-fill {
+  background: var(--wrong);
+  color: var(--wrong-text);
+}
+.button.small {
+  min-height: var(--control-height-small);
+  padding: 0 var(--control-padding-x);
+  font-size: 0.875rem;
+}
+.button.back {
+  align-self: flex-start;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.icon-button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+/* A quiet action beside a field. */
+.icon-button.ghost-icon {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-button.ghost-icon:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--text);
+}
+.icon-button.danger:hover:not(:disabled) {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* A row of buttons. What is above it says how far: a card's footer, a popup's foot. */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--actions-gap);
+}
+.row-actions.end {
+  justify-content: flex-end;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+}
+/* Fields stacked straight inside a card, with no .form around them, are spaced like a form's. */
+.card > .field + .field {
+  margin-top: var(--form-gap);
+}
+/* A hint or an error under a field sits as far below it as the label sits above it: the field's own
+   gap is that distance. */
+.field > .hint,
+.field > .field-error {
+  margin-top: 0;
+}
+.field label {
+  font-weight: 600;
+}
+/* The editor's answer inputs sit in no .field, so they are named beside it. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+/* The height is the token's, never padding plus line height: a larger font keeps the field 40 px. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.option-editor input[type='text'] {
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+}
+/* Two lines to start. */
+.field textarea {
+  display: block;
+  min-height: max(var(--control-height), calc(2lh + 18px));
+  padding: var(--space-2) var(--control-padding-x);
+  resize: vertical;
+}
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+.field input:not([type='checkbox'], [type='radio']):hover,
+.field textarea:hover,
+.option-editor input[type='text']:hover {
+  border-color: var(--line-strong);
+}
+/* In place of the page-wide focus outline. */
+.field input:not([type='checkbox'], [type='radio']):focus-visible,
+.field textarea:focus-visible,
+.option-editor input[type='text']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+/* Wrong stays red under the pointer: as specific as the hover rule above, and later, so it wins. */
+.field input:not([type='checkbox'], [type='radio'])[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.field textarea[aria-invalid='true']:hover {
+  border-color: var(--wrong);
+}
+.short-input {
+  max-width: 10rem;
+}
+/* A segmented control: the track is a panel, so it takes a card's corner. */
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+}
+.tabs [role='tab'] {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.tabs [role='tab']:hover {
+  color: var(--text);
+}
+.tabs [role='tab'][aria-selected='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-button);
+}
+/* Drawn alike by several screens. */
+.quiz-title-line {
+  color: var(--muted);
+  font-weight: 600;
+}
+.question-number {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.question-text {
+  font-size: 1.05rem;
+}
+.submit-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.submit-bar > p {
+  margin: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  /* A phone: the page closer to the bar, every card (the sign-in card's halves too) as far in from its
+     edge as the page is from the screen's, and a little less between sections. */
+  :root {
+    --page-top: var(--space-4);
+    --section-gap: var(--space-5);
+    --card-padding: var(--space-4);
+    --card-padding-large: var(--space-4);
+  }
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-bar);
+}
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  cursor: pointer;
+}
+/* Decoration only: the button is named by its aria-label. */
+.brand::before {
+  content: 'Q';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--accent-text);
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-button);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.nav-button,
+.language-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.nav-button:hover,
+.language-button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+.nav-button[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.sign-up {
+  margin-inline-start: var(--space-1);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--line);
+}
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent-soft-strong));
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.user-name {
+  max-width: 16ch;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .app-header-inner {
+    min-height: 56px;
+    gap: var(--space-2);
+  }
+  /* The words stay as the buttons' accessible names: .visually-hidden's rule, on a phone only. */
+  .nav-button .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .brand {
+    gap: var(--space-2);
+    font-size: 1.05rem;
+  }
+  .header-actions {
+    gap: 0;
+  }
+  .nav-button,
+  .language-button {
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+  }
+  /* The globe and the code say it is the language; the arrow is the one part a phone can spare. */
+  .language-button > svg:last-child {
+    display: none;
+  }
+  .user-name {
+    display: none;
+  }
+  /* A phone keeps Sign in, as a word; Sign up is the login form's second tab, one tap further. */
+  .button.sign-up,
+  .nav-button.sign-in > svg {
+    display: none;
+  }
+  .account {
+    gap: var(--space-1);
+    margin-inline-start: var(--space-1);
+    padding-inline-start: var(--space-2);
+  }
+}
+.field-error,
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--label-gap) 0 0;
+  color: var(--wrong);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+/* A notice of its own: the gap of whatever holds it is its distance. */
+.form-error {
+  margin: 0;
+  padding: var(--space-2) var(--control-padding-x);
+  border-radius: var(--radius-control);
+  background: var(--wrong-soft);
+}
+.field-error svg,
+.form-error svg {
+  flex: none;
+  margin-top: 2px; /* optical: centres the icon on the first line */
+}
+/* ===== Mock-up chrome (not part of the product): the screen switcher ===== */
+.mock-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:#14162e;color:#c9cbe0;font:600 13px/1.3 var(--font-body)}
+.mock-bar .mock-label{margin-right:4px;color:#8f92b3;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.mock-bar button{border:1px solid #33365a;background:transparent;color:#c9cbe0;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
+.mock-bar button:hover{background:#24274a}
+.mock-bar button[aria-pressed="true"]{background:#e8e7fb;border-color:#e8e7fb;color:#14162e}
+.mock-bar .mock-ticket{margin-left:auto;color:#8f92b3;font-weight:500}
+.mock-bar + .app .app-header{top:0}
+.mock-note{max-width:calc(var(--page-max, 760px) + 2 * var(--page-gutter));margin:12px auto 0;padding:0 var(--page-gutter);color:var(--muted);font-size:.8125rem}
+[data-screen][hidden]{display:none !important}
+/* ===== Page-specific CSS goes below (copied from the feature's .css, trimmed to what is used) ===== */
+/* features/home/home.css */
+.join-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--accent) 18%, var(--line));
+  background:
+  radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent) 0 22%, transparent 23%),
+  radial-gradient(circle at 92% 120%, color-mix(in srgb, var(--accent) 9%, transparent) 0 18%, transparent 19%),
+  linear-gradient(120deg, var(--accent-soft), var(--surface) 65%);
+}
+.join-intro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.join-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-large);
+  height: var(--control-height-large);
+  border-radius: var(--radius-card);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+.join-banner h2 {
+  margin: 0 0 var(--title-gap);
+  font-size: 1.25rem;
+}
+.join-hint {
+  margin: 0;
+}
+.pin-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+}
+.pin-form .field-error {
+  margin: 0;
+}
+.pin-group {
+  display: flex;
+  height: var(--control-height-large);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--shadow-button);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.pin-group:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.pin-group:has(.pin-input[aria-invalid='true']) {
+  border-color: var(--wrong);
+}
+.pin-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  background: transparent;
+  font-family: var(--font-digits);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+}
+.pin-input:focus-visible {
+  outline: none;
+}
+.pin-input::placeholder {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  opacity: 0.6;
+}
+.button.join-button {
+  flex: none;
+  height: auto;
+  margin: var(--space-1);
+}
+.quiz-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.public-quizzes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+  margin-top: calc(var(--section-gap) - var(--stack-gap));
+  scroll-margin-top: 80px;
+}
+.public-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+.public-head h1,
+.public-range {
+  margin: 0;
+}
+.public-range {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.topic-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.topic-chip {
+  --tone-a: var(--accent);
+  --tone-b: var(--accent-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-small);
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.topic-chip::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-inline-end: -2px;
+  border-radius: var(--radius-pill);
+  background: var(--tone-a);
+}
+.topic-chip:not([data-topic])::before {
+  display: none;
+}
+.topic-chip:hover {
+  border-color: var(--tone-a);
+}
+.topic-chip[aria-pressed='true'] {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--tone-a), var(--tone-b));
+  color: var(--accent-text);
+}
+.topic-chip[aria-pressed='true']::before {
+  background: var(--accent-text);
+}
+.topic-count {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.topic-chip[aria-pressed='true'] .topic-count {
+  background: var(--cover-glow);
+  color: var(--accent-text);
+}
+.empty-list {
+  padding: var(--space-8) 0;
+  text-align: center;
+}
+.quiz-list[aria-busy='true'] {
+  opacity: 0.6;
+  transition: opacity var(--transition);
+}
+.quiz-topic {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline-start: var(--space-4);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--tone-a);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-button);
+}
+.quiz-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(272px, 100%), 1fr));
+  gap: var(--stack-gap);
+}
+.quiz-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  transition: box-shadow var(--transition), border-color var(--transition), transform var(--transition);
+}
+.quiz-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-raised);
+  transform: translateY(-2px);
+}
+.quiz-card:has(.quiz-title:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.quiz-card[data-topic='general'],
+.topic-chip[data-topic='general'] {
+  --tone-a: var(--topic-general-a);
+  --tone-b: var(--topic-general-b);
+}
+.quiz-card[data-topic='math'],
+.topic-chip[data-topic='math'] {
+  --tone-a: var(--topic-math-a);
+  --tone-b: var(--topic-math-b);
+}
+.quiz-card[data-topic='science'],
+.topic-chip[data-topic='science'] {
+  --tone-a: var(--topic-science-a);
+  --tone-b: var(--topic-science-b);
+}
+.quiz-card[data-topic='geography'],
+.topic-chip[data-topic='geography'] {
+  --tone-a: var(--topic-geography-a);
+  --tone-b: var(--topic-geography-b);
+}
+.quiz-card[data-topic='history'],
+.topic-chip[data-topic='history'] {
+  --tone-a: var(--topic-history-a);
+  --tone-b: var(--topic-history-b);
+}
+.quiz-card[data-topic='languages'],
+.topic-chip[data-topic='languages'] {
+  --tone-a: var(--topic-languages-a);
+  --tone-b: var(--topic-languages-b);
+}
+.quiz-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--tone-a) 8%, var(--surface));
+}
+.quiz-cover:has(.quiz-cover-art) {
+  border-bottom-color: transparent;
+  background:
+  radial-gradient(circle at 85% 15%, var(--cover-glow) 0 18%, transparent 19%),
+  radial-gradient(circle at 10% 95%, var(--cover-glow) 0 24%, transparent 25%),
+  linear-gradient(135deg, var(--tone-a), var(--tone-b));
+}
+.quiz-cover-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-card);
+  background: var(--cover-glow);
+  color: var(--accent-text);
+  transition: transform 200ms ease;
+}
+.quiz-card:hover .quiz-cover-art {
+  transform: rotate(-4deg) scale(1.05);
+}
+.quiz-cover-chip {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline-end: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--shadow-button);
+}
+.quiz-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+}
+.quiz-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.quiz-title:focus-visible {
+  outline: none;
+}
+.quiz-title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.quiz-card:hover .quiz-title {
+  color: var(--accent);
+}
+.quiz-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.quiz-meta {
+  margin: auto 0 0;
+  padding-top: var(--space-2);
+  font-size: 0.8125rem;
+}
+@media (max-width: 520px) {
+  .join-banner {
+  grid-template-columns: minmax(0, 1fr);
+  }
+  .join-icon {
+  width: var(--control-height);
+  height: var(--control-height);
+  }
+  .quiz-card {
+  flex-direction: row;
+  }
+  .quiz-cover {
+  flex: none;
+  width: 104px;
+  aspect-ratio: auto;
+  border-bottom: 0;
+  border-inline-end: 1px solid var(--line);
+  }
+  .quiz-cover-art {
+  width: 56px;
+  height: 56px;
+  }
+  .quiz-cover-art svg {
+  width: 32px;
+  height: 32px;
+  }
+  .quiz-cover-chip {
+  top: auto;
+  bottom: var(--space-2);
+  inset-inline-end: auto;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: 2px var(--space-2);
+  font-size: 0.75rem;
+  }
+  .quiz-card-body {
+  padding: var(--space-3);
+  }
+  .quiz-title {
+  font-size: 1rem;
+  }
+  .quiz-description {
+  -webkit-line-clamp: 1;
+  font-size: 0.875rem;
+  }
+  .quiz-topic {
+  top: var(--space-2);
+  inset-inline-start: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-2));
+  overflow: hidden;
+  padding: 2px var(--space-2);
+  font-size: 0.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  }
+  .topic-filter {
+  flex-wrap: nowrap;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--page-gutter));
+  padding: var(--space-2) var(--page-gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+  }
+  .topic-chip {
+  flex: none;
+  }
+}
+/* shared/ui/pager.css */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: calc(var(--section-gap) - var(--stack-gap));
+}
+.pager-pages {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pager-page {
+  min-width: var(--control-height);
+  height: var(--control-height);
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+.pager-page:hover {
+  border-color: var(--line);
+  background: var(--surface);
+}
+.pager-page[aria-current='page'] {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+.pager-gap {
+  min-width: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .pager-step {
+  padding: 0 var(--space-3);
+  font-size: 0;
+  gap: 0;
+  }
+}
+/* shared/ui/language-picker.css */
+.language-menu-wrap {
+  position: relative;
+}
+.language-menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 200px;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .language-menu {
+  animation: language-menu-in 120ms ease-out;
+  }
+}
+@keyframes language-menu-in {
+  from {
+  opacity: 0;
+  transform: translateY(-4px);
+  }
+}
+.language-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.language-item:hover,
+.language-item:focus-visible {
+  background: var(--bg);
+}
+.language-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.language-item[aria-checked='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.language-code {
+  flex: none;
+  width: 28px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.language-item[aria-checked='true'] .language-code {
+  color: var(--accent);
+}
+.language-native {
+  flex: 1;
+}
+.language-check {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+}
+/* Mock-up only */
+.app{--page-max:var(--page-width-wide)}
+.language-menu[hidden]{display:none}
+.main .mock-note{max-width:none;margin:0 0 var(--space-4);padding:0}
+.mock-note code{padding:1px 4px;border-radius:4px;background:var(--accent-soft);color:var(--accent-strong);font-size:.75rem}
+
+</style>
+</head>
+<body>
+<nav class="mock-bar" aria-label="Mock-up screens">
+  <span class="mock-label">Screens</span>
+  <!-- One button per screen/state: <button type="button" data-show="id">Label</button> -->
+  <button type="button" data-show="first-ja">First visit · ja-JP browser (AC-4.1.1)</button>
+  <button type="button" data-show="first-vi">First visit · vi-VN browser</button>
+  <button type="button" data-show="first-fr">First visit · fr-FR browser → English (AC-4.1.1)</button>
+  <button type="button" data-show="picker">Language picker open</button>
+  <button type="button" data-show="picked">Picked 日本語 (AC-4.1.2)</button>
+  <button type="button" data-show="reload">Reload: still 日本語 (AC-4.1.2)</button>
+  <span class="mock-ticket">ST-4.1 · Choose the interface language</span>
+</nav>
+<div class="app">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <button class="brand" type="button" aria-label="Quick Quiz, home" data-go="first-ja">Quick Quiz</button>
+      <nav class="header-actions">
+        <button class="nav-button header-my" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="2.5"/><path d="M6 5.75h12"/><path d="M8.5 2.75h7"/></svg>
+          <span class="nav-label">My quizzes</span>
+        </button>
+        <div class="language-menu-wrap">
+          <button class="language-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu" aria-label="Language: English. Change language">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5Z"/></svg>
+            <span class="language-now">EN</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="language-menu" id="language-menu" role="menu" aria-label="Language" hidden></div>
+        </div>
+        <div class="account">
+          <button class="nav-button sign-in" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H10"/><path d="M14 16l4-4-4-4"/><path d="M18 12H9"/></svg>
+            <span>Sign in</span>
+          </button>
+          <button class="button primary small sign-up" type="button">Sign up</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="main">
+    <!-- One <section data-screen="id"> per switcher button; all but the first carry `hidden`. -->
+    <section data-screen="first-ja" data-lang="ja" data-browser="ja-JP, en-US">
+      <p class="mock-note"><span data-ctx></span> No language picked yet, so the first one the app speaks wins.</p>
+      <div class="stack home"></div>
+    </section>
+    <section data-screen="first-vi" data-lang="vi" data-browser="vi-VN, vi, en-US" hidden>
+      <p class="mock-note"><span data-ctx></span></p>
+      <div class="stack home"></div>
+    </section>
+    <section data-screen="first-fr" data-lang="en" data-browser="fr-FR, fr" hidden>
+      <p class="mock-note"><span data-ctx></span> The app speaks none of these, so it falls back to English.</p>
+      <div class="stack home"></div>
+    </section>
+    <section data-screen="picker" data-lang="en" data-browser="en-US" data-menu="open" hidden>
+      <p class="mock-note"><span data-ctx></span> The globe button opens the picker; each language is named in itself. Arrow keys move, Escape closes. Pick one to switch this screen.</p>
+      <div class="stack home"></div>
+    </section>
+    <section data-screen="picked" data-lang="ja" data-browser="en-US" data-saved="ja" hidden>
+      <p class="mock-note"><span data-ctx></span> Just picked: the whole interface switches at once, quiz titles stay as written.</p>
+      <div class="stack home"></div>
+    </section>
+    <section data-screen="reload" data-lang="ja" data-browser="en-US" data-saved="ja" hidden>
+      <p class="mock-note"><span data-ctx></span> After a reload, or the next visit: the saved choice beats the browser’s English.</p>
+      <div class="stack home"></div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  var screens = document.querySelectorAll('[data-screen]');
+  var tabs = document.querySelectorAll('.mock-bar [data-show]');
+  function show(id) {
+    screens.forEach(function (s) { s.hidden = s.getAttribute('data-screen') !== id; });
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-show') === id)); });
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-show')); }); });
+  // Any control in the mock-up with data-go="id" moves to that screen, as the real button would.
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]');
+    if (t && t.getAttribute('data-go')) { e.preventDefault(); show(t.getAttribute('data-go')); }
+  });
+  if (tabs.length) show(tabs[0].getAttribute('data-show'));
+  /* ---- Home page renderer: features/home/home-screen.tsx, shared/ui/pager.tsx, shared/ui/language-picker.tsx ---- */
+  /* Strings are the app's own, from app/i18n/locales/{en,vi,ja}.json (only the keys this page uses). */
+  var L = {
+    en: { publicTitle: 'Public quizzes', empty: 'No public quizzes yet', emptyTopic: 'No public quizzes in this topic yet', q_one: '{{count}} question', q_other: '{{count}} questions', timeLimit: '{{time}} time limit', by: 'by {{name}}', pinTitle: 'Join a private quiz', pinLabel: 'Enter PIN', pinPlaceholder: '6-digit PIN', pinHint: 'The 6 digits your teacher gave you', join: 'Join', topics: 'Topics', allTopics: 'All', showing: '{{from}}–{{to}} of {{total}}', pages: 'Pages', previous: 'Previous', next: 'Next', pageNumber: 'Page {{page}}', loading: 'Loading…', genericError: 'Something went wrong, please try again', myQuizzes: 'My quizzes', signIn: 'Sign in', signUp: 'Sign up', home: 'Quick Quiz, home', langLabel: 'Language', langChange: 'Language: {{name}}. Change language',
+      topic: { general: 'General', math: 'Maths', science: 'Science', geography: 'Geography', history: 'History', languages: 'Languages' },
+      errors: { PIN_INVALID: 'Wrong PIN', PIN_LOCKED: 'Too many wrong PINs. Try again in a minute' } },
+    vi: { publicTitle: 'Quiz công khai', empty: 'Chưa có quiz công khai nào', emptyTopic: 'Chủ đề này chưa có quiz công khai nào', q_other: '{{count}} câu', timeLimit: 'Giới hạn {{time}}', by: 'của {{name}}', pinTitle: 'Vào quiz riêng tư', pinLabel: 'Nhập mã PIN', pinPlaceholder: 'Mã PIN 6 chữ số', pinHint: '6 chữ số giáo viên đưa cho bạn', join: 'Vào', topics: 'Chủ đề', allTopics: 'Tất cả', showing: '{{from}}–{{to}} trên {{total}}', pages: 'Trang', previous: 'Trước', next: 'Sau', pageNumber: 'Trang {{page}}', loading: 'Đang tải…', genericError: 'Đã có lỗi, hãy thử lại', myQuizzes: 'Quiz của tôi', signIn: 'Đăng nhập', signUp: 'Đăng ký', home: 'Quick Quiz, trang chủ', langLabel: 'Ngôn ngữ', langChange: 'Ngôn ngữ: {{name}}. Đổi ngôn ngữ',
+      topic: { general: 'Tổng hợp', math: 'Toán', science: 'Khoa học', geography: 'Địa lý', history: 'Lịch sử', languages: 'Ngôn ngữ' },
+      errors: { PIN_INVALID: 'Mã PIN không đúng', PIN_LOCKED: 'Nhập sai PIN quá nhiều lần. Hãy thử lại sau một phút' } },
+    ja: { publicTitle: '公開クイズ', empty: '公開クイズはまだありません', emptyTopic: 'このトピックの公開クイズはまだありません', q_other: '{{count}}問', timeLimit: '制限時間 {{time}}', by: '作成者: {{name}}', pinTitle: '非公開クイズに参加', pinLabel: 'PINを入力', pinPlaceholder: '6桁のPIN', pinHint: '先生から伝えられた6桁の数字', join: '参加', topics: 'トピック', allTopics: 'すべて', showing: '{{total}}件中 {{from}}–{{to}}件', pages: 'ページ', previous: '前へ', next: '次へ', pageNumber: '{{page}}ページ', loading: '読み込み中…', genericError: 'エラーが発生しました。もう一度お試しください', myQuizzes: 'マイクイズ', signIn: 'ログイン', signUp: '新規登録', home: 'Quick Quiz、ホーム', langLabel: '言語', langChange: '言語: {{name}}。言語を変更',
+      topic: { general: '一般', math: '算数・数学', science: '理科', geography: '地理', history: '歴史', languages: '言語' },
+      errors: { PIN_INVALID: 'PINが正しくありません', PIN_LOCKED: 'PINの入力ミスが多すぎます。1分後にもう一度お試しください' } }
+  };
+  var LANGS = [['en', 'English'], ['vi', 'Tiếng Việt'], ['ja', '日本語']];
+  var TOPICS = ['general', 'math', 'science', 'geography', 'history', 'languages'];
+  var OWNERS = ['Mai Nguyen', 'Tuan Le', 'Linh Tran', 'Hana Sato', 'David Park'];
+  var PAGE_SIZE = 12;
+  /* 30 public quizzes, newest first: [title, topic, questions, time limit in s (0 = none), description, owner]. Quiz content is never translated. */
+  var QUIZ = [
+    ['World capitals', 3, 15, 300, 'Match each country to its capital city.', 0],
+    ['Fractions basics', 1, 10, 0, 'Halves, quarters and thirds, with pictures.', 0],
+    ['The solar system', 2, 12, 480, 'Planets, moons and what orbits what.', 1],
+    ['Vietnamese dynasties', 4, 8, 0, 'From the Lý to the Nguyễn dynasty.', 2],
+    ['Everyday English phrases', 5, 20, 600, '', 3],
+    ['Pub quiz warm-up', 0, 10, 300, 'A bit of everything to start the evening.', 4],
+    ['Times tables to 12', 1, 24, 240, '', 0],
+    ['Rivers of Asia', 3, 9, 0, 'The Mekong, the Yangtze and the Ganges.', 2],
+    ['States of matter', 2, 8, 0, 'Solid, liquid, gas, and why ice floats.', 1],
+    ['Hiragana: the first row', 5, 10, 0, 'あ い う え お and the words they make.', 3],
+    ['Ancient Egypt', 4, 12, 600, 'Pharaohs, pyramids and the Nile.', 4],
+    ['Percentages in real life', 1, 12, 600, 'Sales, tips and bank interest.', 0],
+    ['Flags of Europe', 3, 20, 300, '', 4],
+    ['Human body systems', 2, 15, 720, 'Heart, lungs, bones and how they work together.', 1],
+    ['General knowledge #3', 0, 25, 900, '', 4],
+    ['Decimals and rounding', 1, 10, 0, 'Round to the nearest tenth and hundredth.', 0],
+    ['French for travellers', 5, 12, 0, 'Ordering food, asking the way, buying a ticket.', 3],
+    ['The Industrial Revolution', 4, 10, 0, '', 2],
+    ['Photosynthesis', 2, 6, 180, 'How plants make food from light.', 1],
+    ['Mountains of the world', 3, 10, 0, '', 2],
+    ['Angles and shapes', 1, 14, 420, 'Acute, obtuse, right, and the shapes they make.', 0],
+    ['Movie trivia: the 90s', 0, 15, 0, '', 4],
+    ['World War I: key dates', 4, 10, 0, '', 2],
+    ['Food chains', 2, 8, 0, 'Who eats whom on the savanna.', 1],
+    ['Spanish numbers 1–100', 5, 10, 0, '', 3],
+    ['Mental maths sprint', 1, 20, 120, 'Twenty sums against the clock.', 0],
+    ['Oceans and seas', 3, 8, 0, '', 2],
+    ['Animal facts', 0, 12, 0, 'Which animal sleeps standing up?', 4],
+    ['Simple circuits', 2, 7, 0, 'Bulbs, batteries and switches.', 1],
+    ['Prime numbers', 1, 9, 0, '', 0]
+  ];
+
+  function svg(size, body, width) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (width || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  }
+  var ICON = {
+    key: svg(24, '<circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>'),
+    quiz: svg(48, '<path d="M6.5 2.5h8l4 4v15h-12a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14.5 2.5v4h4"/><path d="M10 11a2.25 2.25 0 1 1 3 2.1c-.6.25-1 .8-1 1.4v.5"/><path d="M12 18v.25"/>', 1.6),
+    clock: svg(14, '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>'),
+    next: svg(16, '<path d="M9 6l6 6-6 6"/>'),
+    back: svg(16, '<path d="M15 5l-7 7 7 7"/>', 2.6),
+    error: svg(16, '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v6"/><path d="M12 16.5v.5"/>'),
+    check: svg(16, '<path d="M5 12.5l4.5 4.5L19 7.5"/>', 3)
+  };
+
+  function tr(lang, key, vars) {
+    var text = L[lang][key];
+    return text.replace(/\{\{(\w+)\}\}/g, function (_, name) { return vars[name]; });
+  }
+  function esc(text) {
+    return String(text).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+  }
+  function clock(seconds) {
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  }
+  /* useFailureText: a code the catalogue has is translated; any other code shows the generic message, never the code. */
+  function failureText(lang, code) {
+    return Object.prototype.hasOwnProperty.call(L.en.errors, code) ? L[lang].errors[code] : L[lang].genericError;
+  }
+  /* shared/ui/page-numbers.ts */
+  function pageNumbers(page, count) {
+    var shown = [1, page - 1, page, page + 1, count].filter(function (n, i, all) { return n >= 1 && n <= count && all.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
+    var out = [];
+    shown.forEach(function (n, i) {
+      var before = shown[i - 1];
+      if (before !== undefined && n !== before + 1) out.push(n === before + 2 ? before + 1 : null);
+      out.push(n);
+    });
+    return out;
+  }
+
+  function quizCard(q, lang) {
+    var topic = TOPICS[q[1]];
+    var count = tr(lang, q[2] === 1 && L[lang].q_one ? 'q_one' : 'q_other', { count: q[2] });
+    var meta = count + (q[3] ? ' · ' + tr(lang, 'timeLimit', { time: clock(q[3]) }) : '') + ' · ' + tr(lang, 'by', { name: OWNERS[q[5]] });
+    return '<li class="quiz-card" data-topic="' + topic + '"><div class="quiz-cover"><span class="quiz-cover-art" aria-hidden="true">' + ICON.quiz + '</span>' +
+      '<span class="quiz-topic">' + L[lang].topic[topic] + '</span>' +
+      (q[3] ? '<span class="quiz-cover-chip" aria-hidden="true">' + ICON.clock + clock(q[3]) + '</span>' : '') +
+      '</div><div class="quiz-card-body"><button class="quiz-title" type="button">' + esc(q[0]) + '</button>' +
+      (q[4] ? '<p class="quiz-description">' + esc(q[4]) + '</p>' : '') +
+      '<p class="muted quiz-meta">' + esc(meta) + '</p></div></li>';
+  }
+
+  function pinBanner(sec, lang, id) {
+    var pin = sec.dataset.pin || '';
+    var code = sec.dataset.err;
+    var invalid = code ? ' aria-invalid="true" aria-describedby="ph-' + id + ' pe-' + id + '"' : ' aria-describedby="ph-' + id + '"';
+    return '<section class="card join-banner" aria-labelledby="pt-' + id + '"><div class="join-intro"><span class="join-icon" aria-hidden="true">' + ICON.key + '</span><div>' +
+      '<h2 id="pt-' + id + '">' + L[lang].pinTitle + '</h2><p class="muted join-hint" id="ph-' + id + '">' + L[lang].pinHint + '</p></div></div>' +
+      '<form class="pin-form" novalidate><label class="visually-hidden" for="pin-' + id + '">' + L[lang].pinLabel + '</label><div class="pin-group">' +
+      '<input id="pin-' + id + '" class="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="' + L[lang].pinPlaceholder + '" value="' + pin + '"' + invalid + '>' +
+      '<button class="button primary join-button" type="submit"' + (pin.length === 6 ? '' : ' disabled') + '>' + L[lang].join + ICON.next + '</button></div>' +
+      (code ? '<p class="field-error" id="pe-' + id + '">' + ICON.error + '<span>' + esc(failureText(lang, code)) + '</span></p>' : '') +
+      '</form></section>';
+  }
+
+  function publicQuizzes(sec, lang, id) {
+    var state = sec.dataset.state || '';
+    var topic = sec.dataset.topic || '';
+    var page = Number(sec.dataset.page || 1);
+    var head = '<section class="public-quizzes" aria-labelledby="pq-' + id + '"><div class="public-head"><h1 id="pq-' + id + '">' + L[lang].publicTitle + '</h1>';
+    if (state === 'loading') return head + '</div><p class="muted">' + L[lang].loading + '</p></section>';
+    if (state === 'error') return head + '</div><p class="form-error" role="alert">' + ICON.error + '<span>' + L[lang].genericError + '</span></p></section>';
+    var pool = state === 'empty' ? [] : QUIZ;
+    var counts = {};
+    TOPICS.forEach(function (t) { counts[t] = 0; });
+    pool.forEach(function (q) { counts[TOPICS[q[1]]] += 1; });
+    if (state === 'emptyTopic') counts[topic] = 0;
+    var all = TOPICS.reduce(function (sum, t) { return sum + counts[t]; }, 0);
+    var items = state === 'emptyTopic' ? [] : pool.filter(function (q) { return !topic || TOPICS[q[1]] === topic; });
+    var total = items.length;
+    var pageCount = Math.ceil(total / PAGE_SIZE);
+    var shown = items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    var from = shown.length ? (page - 1) * PAGE_SIZE + 1 : 0;
+    var h = head + (total > 0 ? '<p class="muted public-range">' + tr(lang, 'showing', { from: from, to: from + shown.length - 1, total: total }) + '</p>' : '') + '</div>';
+    if (all > 0) {
+      h += '<div class="topic-filter" role="group" aria-labelledby="tp-' + id + '"><span class="visually-hidden" id="tp-' + id + '">' + L[lang].topics + '</span>' +
+        '<button class="topic-chip" type="button" data-pick="" aria-pressed="' + !topic + '">' + L[lang].allTopics + '<span class="topic-count">' + all + '</span></button>';
+      TOPICS.forEach(function (t) {
+        if (counts[t] > 0 || t === topic) {
+          h += '<button class="topic-chip" type="button" data-topic="' + t + '" data-pick="' + t + '" aria-pressed="' + (t === topic) + '">' + L[lang].topic[t] + '<span class="topic-count">' + counts[t] + '</span></button>';
+        }
+      });
+      h += '</div>';
+    }
+    if (shown.length === 0) h += '<p class="muted empty-list">' + (topic ? L[lang].emptyTopic : L[lang].empty) + '</p>';
+    else h += '<ul class="quiz-list" aria-labelledby="pq-' + id + '">' + shown.map(function (q) { return quizCard(q, lang); }).join('') + '</ul>';
+    if (pageCount > 1) {
+      h += '<nav class="pager" aria-label="' + L[lang].pages + '"><button class="button ghost pager-step" type="button" data-turn="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>' + ICON.back + L[lang].previous + '</button><ol class="pager-pages">';
+      pageNumbers(page, pageCount).forEach(function (n) {
+        h += n === null ? '<li class="pager-gap" aria-hidden="true">…</li>' :
+          '<li><button class="pager-page" type="button" data-turn="' + n + '" aria-label="' + tr(lang, 'pageNumber', { page: n }) + '"' + (n === page ? ' aria-current="page"' : '') + '>' + n + '</button></li>';
+      });
+      h += '</ol><button class="button ghost pager-step" type="button" data-turn="' + (page + 1) + '"' + (page >= pageCount ? ' disabled' : '') + '>' + L[lang].next + ICON.next + '</button></nav>';
+    }
+    return h + '</section>';
+  }
+
+  function render(sec) {
+    var lang = sec.dataset.lang || 'en';
+    var id = sec.getAttribute('data-screen');
+    sec.lang = lang;
+    sec.querySelector('.home').innerHTML = pinBanner(sec, lang, id) + publicQuizzes(sec, lang, id);
+    var ctx = sec.querySelector('[data-ctx]');
+    if (ctx) {
+      var name = LANGS.filter(function (l) { return l[0] === lang; })[0][1];
+      ctx.innerHTML = 'Browser asks for <code>' + sec.dataset.browser + '</code> · saved on this device (<code>quiz.language</code>): <code>' + (sec.dataset.saved || 'nothing') + '</code> → ' + name + ', <code>&lt;html lang="' + lang + '"&gt;</code>.';
+    }
+  }
+
+  /* ---- The header follows the shown screen's language; the picker changes it ---- */
+  var langButton = document.querySelector('.language-button');
+  var menu = document.querySelector('.language-menu');
+  function current() { return document.querySelector('[data-screen]:not([hidden])'); }
+  function syncHeader() {
+    var sec = current();
+    var lang = (sec && sec.dataset.lang) || 'en';
+    var name = LANGS.filter(function (l) { return l[0] === lang; })[0][1];
+    document.documentElement.lang = lang;
+    document.querySelector('.brand').setAttribute('aria-label', L[lang].home);
+    document.querySelector('.header-my .nav-label').textContent = L[lang].myQuizzes;
+    document.querySelector('.sign-in > span').textContent = L[lang].signIn;
+    document.querySelector('.sign-up').textContent = L[lang].signUp;
+    langButton.querySelector('.language-now').textContent = lang.toUpperCase();
+    langButton.setAttribute('aria-label', tr(lang, 'langChange', { name: name }));
+    menu.setAttribute('aria-label', L[lang].langLabel);
+    menu.innerHTML = LANGS.map(function (l) {
+      var on = l[0] === lang;
+      return '<button class="language-item" type="button" role="menuitemradio" aria-checked="' + on + '" lang="' + l[0] + '" tabindex="-1" data-lang-pick="' + l[0] + '"><span class="language-code" aria-hidden="true">' + l[0].toUpperCase() + '</span><span class="language-native">' + l[1] + '</span><span class="language-check" aria-hidden="true">' + (on ? ICON.check : '') + '</span></button>';
+    }).join('');
+    openMenu(sec && sec.dataset.menu === 'open', false);
+  }
+  function openMenu(open, focus) {
+    menu.hidden = !open;
+    langButton.setAttribute('aria-expanded', String(open));
+    if (open && focus) menu.querySelector('[aria-checked="true"]').focus();
+  }
+  langButton.addEventListener('click', function () { openMenu(menu.hidden, true); });
+  langButton.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openMenu(true, true); }
+  });
+  menu.addEventListener('keydown', function (e) {
+    var items = Array.prototype.slice.call(menu.querySelectorAll('.language-item'));
+    var at = items.indexOf(document.activeElement);
+    var to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); items[(to + items.length) % items.length].focus(); }
+    if (e.key === 'Escape') { e.preventDefault(); openMenu(false); langButton.focus(); }
+    if (e.key === 'Tab') openMenu(false);
+  });
+  menu.addEventListener('click', function (e) {
+    var item = e.target.closest('[data-lang-pick]');
+    var sec = current();
+    if (!item || !sec) return;
+    sec.dataset.lang = item.getAttribute('data-lang-pick');
+    sec.dataset.saved = sec.dataset.lang;
+    delete sec.dataset.menu;
+    render(sec);
+    syncHeader();
+    langButton.focus();
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (!e.target.closest('.language-menu-wrap')) openMenu(false);
+  });
+
+  /* ---- Chips, pager and the PIN form, as the real ones behave ---- */
+  document.addEventListener('click', function (e) {
+    var sec = e.target.closest('[data-screen]');
+    var pick = e.target.closest('[data-pick]');
+    var turn = e.target.closest('[data-turn]');
+    if (sec && pick) {
+      var topic = pick.getAttribute('data-pick');
+      if (topic) sec.dataset.topic = topic; else delete sec.dataset.topic;
+      sec.dataset.page = '1';
+      delete sec.dataset.state;
+      render(sec);
+      sec.querySelector('[data-pick="' + topic + '"]').focus();
+    } else if (sec && turn && !turn.disabled) {
+      var list = sec.querySelector('.quiz-list');
+      if (list) list.setAttribute('aria-busy', 'true');
+      setTimeout(function () {
+        sec.dataset.page = turn.getAttribute('data-turn');
+        render(sec);
+        sec.querySelector('.public-quizzes').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }, 350);
+    } else if (e.target.closest('[data-show], [data-go]')) {
+      syncHeader();
+    }
+  });
+  document.addEventListener('input', function (e) {
+    if (!e.target.classList.contains('pin-input')) return;
+    var input = e.target;
+    var sec = input.closest('[data-screen]');
+    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    sec.dataset.pin = input.value;
+    delete sec.dataset.err;
+    input.removeAttribute('aria-invalid');
+    input.setAttribute('aria-describedby', 'ph-' + sec.getAttribute('data-screen'));
+    var error = sec.querySelector('.pin-form .field-error');
+    if (error) error.remove();
+    sec.querySelector('.join-button').disabled = input.value.length !== 6;
+  });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var sec = e.target.closest('[data-screen]');
+    if ((sec.dataset.pin || '').length !== 6) return;
+    sec.dataset.err = sec.dataset.code || 'PIN_INVALID';
+    render(sec);
+    sec.querySelector('.pin-input').focus();
+  });
+
+  document.querySelectorAll('[data-screen]').forEach(render);
+  syncHeader();
+})();
+</script>
+</body>
+</html>

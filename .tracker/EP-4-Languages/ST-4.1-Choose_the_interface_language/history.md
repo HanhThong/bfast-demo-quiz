@@ -8,3 +8,15 @@
 - field: status
 - from: todo
 - to: done
+
+## 2026-12-13T03:27:06.126Z — Demo User — designed
+
+> Added the “Interface language” UI design.
+>
+> Added over the BFAST MCP server.
+
+## 2026-12-13T03:27:20.136Z — Demo User — designed
+
+> Updated the “Interface language” UI design.
+>
+> Updated over the BFAST MCP server.

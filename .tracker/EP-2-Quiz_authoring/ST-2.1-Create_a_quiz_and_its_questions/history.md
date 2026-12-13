@@ -8,3 +8,15 @@
 - field: status
 - from: todo
 - to: done
+
+## 2026-12-13T03:30:40.117Z — Demo User — designed
+
+> Added the “Quiz editor: create a quiz” UI design.
+>
+> Added over the BFAST MCP server.
+
+## 2026-12-13T03:30:48.537Z — Demo User — designed
+
+> Updated the “Quiz editor: create a quiz” UI design.
+>
+> Updated over the BFAST MCP server.

@@ -1,4 +1,5 @@
 {
+  "version": "0.2.0",
   "trackerFolder": ".tracker",
   "userName": "Demo User",
   "ai": {
@@ -60,7 +61,7 @@
   },
   "mcp": {
     "enabled": true,
-    "port": 17711,
+    "port": 17712,
     "functions": [
       "read",
       "write",

@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a private quiz with a PIN</title>
+<style>
+/* ===== Quick Quiz base: services/web/src/index.css, shared/ui/app-header.css, shared/ui/field-error.css ===== */
+:root {
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --text: #1d1f33;
+  --muted: #5b5f7a;
+  --line: #dcdeeb;
+  --accent: #4338ca;
+  --accent-strong: #3730a3;
+  --accent-soft: #e8e7fb;
+  --accent-soft-strong: #d9d7f7;
+  --line-strong: #c4c7da;
+  --surface-soft: #f8f8fc;
+  --accent-text: #ffffff;
+  --right: #157347;
+  --right-soft: #e3f4ea;
+  --wrong: #b4232c;
+  --wrong-soft: #fbe7e8;
+  --warning: #8a5a00;
+  --warning-soft: #fff1d0;
+  --wrong-text: #ffffff;
+  --overlay: rgb(20 22 50 / 45%);
+  /* Each topic's colours: a quiz card's cover (a gradient from -a to -b, white on top) and its chip. */
+  --topic-general-a: #4338ca;
+  --topic-general-b: #7c73e6;
+  --topic-math-a: #6d28d9;
+  --topic-math-b: #a78bfa;
+  --topic-science-a: #0f766e;
+  --topic-science-b: #2bb3a3;
+  --topic-geography-a: #0369a1;
+  --topic-geography-b: #38a9e0;
+  --topic-history-a: #b45309;
+  --topic-history-b: #f0a33a;
+  --topic-languages-a: #be185d;
+  --topic-languages-b: #f06fa0;
+  --cover-glow: rgb(255 255 255 / 16%);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  /* Corners: controls and notices, cards and popups, read-only labels. Nothing else. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  /* Heights: every single-line input, select, button and icon button; the large one for the home page's
+     PIN only; the small one for compact controls (.button.small, the formatting toolbar, chips, the avatar). */
+  --control-height: 40px;
+  --control-height-large: 52px;
+  --control-height-small: 32px;
+  --control-padding-x: 12px;
+  /* Between the fields of a form, and between a label and its field (or a hint or error under it). */
+  --form-gap: 16px;
+  --label-gap: 4px;
+  /* Spacing: every gap, padding and margin is one of these steps of a 4 px grid... */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  /* ...and these say what a step is for. The page: its side padding (the bar's too, so the two line
+     up), the space under the bar and at the foot. */
+  --page-gutter: var(--space-4);
+  --page-top: var(--space-8);
+  --page-bottom: var(--space-12);
+  /* Between a page's sections, and between the parts of a card (a head, a form, a footer). */
+  --section-gap: var(--space-6);
+  /* Between the cards of a list or a grid, and the blocks of a page's stack. */
+  --stack-gap: var(--space-4);
+  /* Inside every card; the sign-in card's two halves have the large one. */
+  --card-padding: var(--space-6);
+  --card-padding-large: var(--space-8);
+  /* A heading and the line under it (a subtitle, the quiz's name). */
+  --title-gap: var(--space-2);
+  /* A row of buttons: between them, and above them. */
+  --actions-gap: var(--space-2);
+  --heading-size: 1.5rem;
+  /* A question's formatted text: the three sizes besides normal (docs/api.md). */
+  --text-size-small: 0.875em;
+  --text-size-large: 1.25em;
+  --text-size-xlarge: 1.5em;
+  /* Page widths (the content, without the gutters): every screen, the home page and the "My quizzes"
+     dashboard, and the sign-in card. */
+  --page-width: 760px;
+  --page-width-wide: 1120px;
+  --page-width-auth: 960px;
+  /* The sign-in screen's branded side. */
+  --brand-panel: linear-gradient(150deg, var(--accent-strong), var(--accent) 45%, var(--topic-general-b));
+  --brand-panel-text: color-mix(in srgb, var(--accent-text) 82%, transparent);
+  --shadow: 0 1px 2px rgb(20 22 50 / 6%), 0 4px 16px rgb(20 22 50 / 5%);
+  --shadow-bar: 0 1px 2px rgb(20 22 50 / 4%);
+  --shadow-raised: 0 1px 2px rgb(20 22 50 / 8%), 0 8px 24px rgb(20 22 50 / 10%);
+  --shadow-button: 0 1px 2px rgb(20 22 50 / 12%);
+  --transition: 120ms ease;
+  --shadow-popup: 0 12px 40px rgb(20 22 50 / 25%);
+  color-scheme: light;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-digits: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+/* Japanese reads better a little looser, and never breaks a word mid-way. */
+:lang(ja) {
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.25;
+}
+h1 {
+  font-size: var(--heading-size);
+}
+h2 {
+  font-size: 1.15rem;
+}
+p {
+  margin: 0 0 var(--space-2);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app {
+  /* The bar above takes the same width, so the two share their edges. */
+  --page-max: var(--page-width);
+  min-height: 100vh;
+}
+.app:has(> .main > .home),
+.app:has(> .main > .dashboard) {
+  --page-max: var(--page-width-wide);
+}
+.app:has(> .main > .auth) {
+  --page-max: var(--page-width-auth);
+}
+/* The page's width and gutters, so the bar's contents line up with the page below on every screen. */
+.app-header-inner,
+.main {
+  max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding-inline: var(--page-gutter);
+}
+.main {
+  padding-block: var(--page-top) var(--page-bottom);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  padding: var(--card-padding);
+}
+/* The card's padding is its whole edge: a paragraph's own margin never adds to it. */
+.card > :last-child {
+  margin-bottom: 0;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.section-head h1 {
+  margin: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: var(--label-gap) 0 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-button);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+.button.secondary {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.secondary:hover:not(:disabled) {
+  background: var(--accent-soft-strong);
+}
+.button.ghost {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.button.ghost:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+.button.danger {
+  color: var(--wrong);
+}
+.button.ghost.danger:hover:not(:disabled) {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+.button.danger-fill {
+  background: var(--wrong);
+  color: var(--wrong-text);
+}
+.button.small {
+  min-height: var(--control-height-small);
+  padding: 0 var(--control-padding-x);
+  font-size: 0.875rem;
+}
+.button.back {
+  align-self: flex-start;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.icon-button:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--surface-soft);
+}
+/* A quiet action beside a field. */
+.icon-button.ghost-icon {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-button.ghost-icon:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--text);
+}
+.icon-button.danger:hover:not(:disabled) {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+.icon-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* A row of buttons. What is above it says how far: a card's footer, a popup's foot. */
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--actions-gap);
+}
+.row-actions.end {
+  justify-content: flex-end;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--form-gap);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--label-gap);
+}
+/* Fields stacked straight inside a card, with no .form around them, are spaced like a form's. */
+.card > .field + .field {
+  margin-top: var(--form-gap);
+}
+/* A hint or an error under a field sits as far below it as the label sits above it: the field's own
+   gap is that distance. */
+.field > .hint,
+.field > .field-error {
+  margin-top: 0;
+}
+.field label {
+  font-weight: 600;
+}
+/* The editor's answer inputs sit in no .field, so they are named beside it. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+/* The height is the token's, never padding plus line height: a larger font keeps the field 40 px. */
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.option-editor input[type='text'] {
+  height: var(--control-height);
+  padding: 0 var(--control-padding-x);
+}
+/* Two lines to start. */
+.field textarea {
+  display: block;
+  min-height: max(var(--control-height), calc(2lh + 18px));
+  padding: var(--space-2) var(--control-padding-x);
+  resize: vertical;
+}
+.field input:not([type='checkbox'], [type='radio']),
+.field select,
+.field textarea,
+.option-editor input[type='text'] {
+  transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+.field input:not([type='checkbox'], [type='radio']):hover,
+.field textarea:hover,
+.option-editor input[type='text']:hover {
+  border-color: var(--line-strong);
+}
+/* In place of the page-wide focus outline. */
+.field input:not([type='checkbox'], [type='radio']):focus-visible,
+.field textarea:focus-visible,
+.option-editor input[type='text']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+/* Wrong stays red under the pointer: as specific as the hover rule above, and later, so it wins. */
+.field input:not([type='checkbox'], [type='radio'])[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.field textarea[aria-invalid='true']:hover {
+  border-color: var(--wrong);
+}
+.short-input {
+  max-width: 10rem;
+}
+/* A segmented control: the track is a panel, so it takes a card's corner. */
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg);
+}
+.tabs [role='tab'] {
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+}
+.tabs [role='tab']:hover {
+  color: var(--text);
+}
+.tabs [role='tab'][aria-selected='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-button);
+}
+/* Drawn alike by several screens. */
+.quiz-title-line {
+  color: var(--muted);
+  font-weight: 600;
+}
+.question-number {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.question-text {
+  font-size: 1.05rem;
+}
+.submit-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.submit-bar > p {
+  margin: 0;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  /* A phone: the page closer to the bar, every card (the sign-in card's halves too) as far in from its
+     edge as the page is from the screen's, and a little less between sections. */
+  :root {
+    --page-top: var(--space-4);
+    --section-gap: var(--space-5);
+    --card-padding: var(--space-4);
+    --card-padding-large: var(--space-4);
+  }
+}
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--shadow-bar);
+}
+.app-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 64px;
+}
+.brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  cursor: pointer;
+}
+/* Decoration only: the button is named by its aria-label. */
+.brand::before {
+  content: 'Q';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: var(--accent-text);
+  font-size: 1.05rem;
+  box-shadow: var(--shadow-button);
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.nav-button,
+.language-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.nav-button:hover,
+.language-button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+.nav-button[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.button.sign-up {
+  margin-inline-start: var(--space-1);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--space-3);
+  border-inline-start: 1px solid var(--line);
+}
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-small);
+  height: var(--control-height-small);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--accent-soft), var(--accent-soft-strong));
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.user-name {
+  max-width: 16ch;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .app-header-inner {
+    min-height: 56px;
+    gap: var(--space-2);
+  }
+  /* The words stay as the buttons' accessible names: .visually-hidden's rule, on a phone only. */
+  .nav-button .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .brand {
+    gap: var(--space-2);
+    font-size: 1.05rem;
+  }
+  .header-actions {
+    gap: 0;
+  }
+  .nav-button,
+  .language-button {
+    gap: var(--space-1);
+    padding: 0 var(--space-2);
+  }
+  /* The globe and the code say it is the language; the arrow is the one part a phone can spare. */
+  .language-button > svg:last-child {
+    display: none;
+  }
+  .user-name {
+    display: none;
+  }
+  /* A phone keeps Sign in, as a word; Sign up is the login form's second tab, one tap further. */
+  .button.sign-up,
+  .nav-button.sign-in > svg {
+    display: none;
+  }
+  .account {
+    gap: var(--space-1);
+    margin-inline-start: var(--space-1);
+    padding-inline-start: var(--space-2);
+  }
+}
+.field-error,
+.form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--label-gap) 0 0;
+  color: var(--wrong);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+/* A notice of its own: the gap of whatever holds it is its distance. */
+.form-error {
+  margin: 0;
+  padding: var(--space-2) var(--control-padding-x);
+  border-radius: var(--radius-control);
+  background: var(--wrong-soft);
+}
+.field-error svg,
+.form-error svg {
+  flex: none;
+  margin-top: 2px; /* optical: centres the icon on the first line */
+}
+/* ===== Mock-up chrome (not part of the product): the screen switcher ===== */
+.mock-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:#14162e;color:#c9cbe0;font:600 13px/1.3 var(--font-body)}
+.mock-bar .mock-label{margin-right:4px;color:#8f92b3;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.mock-bar button{border:1px solid #33365a;background:transparent;color:#c9cbe0;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
+.mock-bar button:hover{background:#24274a}
+.mock-bar button[aria-pressed="true"]{background:#e8e7fb;border-color:#e8e7fb;color:#14162e}
+.mock-bar .mock-ticket{margin-left:auto;color:#8f92b3;font-weight:500}
+.mock-bar + .app .app-header{top:0}
+.mock-note{max-width:calc(var(--page-max, 760px) + 2 * var(--page-gutter));margin:12px auto 0;padding:0 var(--page-gutter);color:var(--muted);font-size:.8125rem}
+[data-screen][hidden]{display:none !important}
+/* ===== Page-specific CSS goes below (copied from the feature's .css, trimmed to what is used) ===== */
+.account[hidden],.field-error[hidden],.form-error[hidden]{display:none}
+.app.wide{--page-max:var(--page-width-wide)}
+.rich-text p{margin:0;overflow-wrap:anywhere}
+.join-banner{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);align-items:center;gap:var(--space-4) var(--space-8);overflow:hidden;border-color:color-mix(in srgb,var(--accent) 18%,var(--line));background:radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--accent) 12%,transparent) 0 22%,transparent 23%),radial-gradient(circle at 92% 120%,color-mix(in srgb,var(--accent) 9%,transparent) 0 18%,transparent 19%),linear-gradient(120deg,var(--accent-soft),var(--surface) 65%)}
+.join-intro{display:flex;align-items:center;gap:var(--space-4);min-width:0}
+.join-icon{display:inline-flex;flex:none;align-items:center;justify-content:center;width:var(--control-height-large);height:var(--control-height-large);border-radius:var(--radius-card);background:linear-gradient(135deg,var(--accent),var(--accent-strong));color:var(--accent-text);box-shadow:var(--shadow-button)}
+.join-banner h2{margin:0 0 var(--title-gap);font-size:1.25rem}
+.join-hint{margin:0}
+.pin-form{display:flex;flex-direction:column;gap:var(--label-gap)}
+.pin-form .field-error{margin:0}
+.pin-group{display:flex;height:var(--control-height-large);border:1px solid var(--line-strong);border-radius:var(--radius-control);background:var(--surface);box-shadow:var(--shadow-button);transition:border-color var(--transition),box-shadow var(--transition)}
+.pin-group:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--focus-ring)}
+.pin-group:has(.pin-input[aria-invalid='true']){border-color:var(--wrong)}
+.pin-input{flex:1;min-width:0;height:100%;padding:0 16px;border:0;border-radius:var(--radius-control) 0 0 var(--radius-control);background:transparent;font-family:var(--font-digits);font-size:1.375rem;font-weight:700;letter-spacing:0.5em}
+.pin-input:focus-visible{outline:none}
+.pin-input::placeholder{font-family:var(--font-body);font-size:1rem;font-weight:400;letter-spacing:normal;opacity:0.6}
+.button.join-button{flex:none;height:auto;margin:var(--space-1)}
+.quiz-list{list-style:none;margin:0;padding:0}
+.public-quizzes{display:flex;flex-direction:column;gap:var(--stack-gap);margin-top:calc(var(--section-gap) - var(--stack-gap));scroll-margin-top:80px}
+.public-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-1) var(--space-4)}
+.public-head h1,.public-range{margin:0}
+.public-range{font-size:0.875rem;font-variant-numeric:tabular-nums}
+.empty-list{padding:var(--space-8) 0;text-align:center}
+.quiz-list[aria-busy='true']{opacity:0.6;transition:opacity var(--transition)}
+.quiz-topic{position:absolute;top:var(--space-4);inset-inline-start:var(--space-4);padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);background:var(--surface);color:var(--tone-a);font-size:0.75rem;font-weight:700;letter-spacing:0.02em;box-shadow:var(--shadow-button)}
+.quiz-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(272px,100%),1fr));gap:var(--stack-gap)}
+.quiz-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-card);box-shadow:var(--shadow);transition:box-shadow var(--transition),border-color var(--transition),transform var(--transition)}
+.quiz-card:hover{border-color:var(--line-strong);box-shadow:var(--shadow-raised);transform:translateY(-2px)}
+.quiz-card:has(.quiz-title:focus-visible){outline:3px solid var(--focus-ring);outline-offset:2px}
+.quiz-cover{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:16 / 9;overflow:hidden;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--tone-a) 8%,var(--surface))}
+.quiz-cover:has(.quiz-cover-art){border-bottom-color:transparent;background:radial-gradient(circle at 85% 15%,var(--cover-glow) 0 18%,transparent 19%),radial-gradient(circle at 10% 95%,var(--cover-glow) 0 24%,transparent 25%),linear-gradient(135deg,var(--tone-a),var(--tone-b))}
+.quiz-cover-art{display:inline-flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:var(--radius-card);background:var(--cover-glow);color:var(--accent-text);transition:transform 200ms ease}
+.quiz-card:hover .quiz-cover-art{transform:rotate(-4deg) scale(1.05)}
+.quiz-cover-chip{position:absolute;top:var(--space-4);inset-inline-end:var(--space-4);display:inline-flex;align-items:center;gap:var(--space-1);padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);background:var(--surface);color:var(--text);font-size:0.8125rem;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:var(--shadow-button)}
+.quiz-card-body{display:flex;flex:1;flex-direction:column;gap:var(--space-1);padding:var(--space-4)}
+.quiz-title{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;border:0;background:none;padding:0;font-size:1.05rem;font-weight:700;line-height:1.35;color:var(--text);text-align:start;overflow-wrap:anywhere;cursor:pointer}
+.quiz-title:focus-visible{outline:none}
+.quiz-title::after{content:'';position:absolute;inset:0}
+.quiz-card:hover .quiz-title{color:var(--accent)}
+.quiz-description{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin:0;color:var(--muted);font-size:0.9375rem}
+.quiz-meta{margin:auto 0 0;padding-top:var(--space-2);font-size:0.8125rem}
+@media (max-width: 520px){.join-banner{grid-template-columns:minmax(0,1fr)}
+.join-icon{width:var(--control-height);height:var(--control-height)}
+.quiz-card{flex-direction:row}
+.quiz-cover{flex:none;width:104px;aspect-ratio:auto;border-bottom:0;border-inline-end:1px solid var(--line)}
+.quiz-cover-art{width:56px;height:56px}
+.quiz-cover-art svg{width:32px;height:32px}
+.quiz-cover-chip{top:auto;bottom:var(--space-2);inset-inline-end:auto;inset-inline-start:50%;translate:-50% 0;padding:2px var(--space-2);font-size:0.75rem}
+.quiz-card-body{padding:var(--space-3)}
+.quiz-title{font-size:1rem}
+.quiz-description{-webkit-line-clamp:1;font-size:0.875rem}
+.quiz-topic{top:var(--space-2);inset-inline-start:var(--space-2);max-width:calc(100% - 2 * var(--space-2));overflow:hidden;padding:2px var(--space-2);font-size:0.6875rem;text-overflow:ellipsis;white-space:nowrap}}
+.quiz-card[data-topic='math'],.play-start[data-topic='math']{--tone-a:var(--topic-math-a);--tone-b:var(--topic-math-b)}
+.quiz-card[data-topic='science'],.play-start[data-topic='science']{--tone-a:var(--topic-science-a);--tone-b:var(--topic-science-b)}
+.quiz-card[data-topic='geography'],.play-start[data-topic='geography']{--tone-a:var(--topic-geography-a);--tone-b:var(--topic-geography-b)}
+.quiz-head h1{margin-bottom:var(--title-gap)}
+.card.play-start{padding:0;overflow:hidden}
+.play-cover{position:relative;display:flex;align-items:center;justify-content:center;height:184px;overflow:hidden;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--tone-a) 8%,var(--surface))}
+.play-cover:has(.play-cover-art){border-bottom-color:transparent;background:radial-gradient(circle at 88% 12%,var(--cover-glow) 0 16%,transparent 16.5%),radial-gradient(circle at 6% 110%,var(--cover-glow) 0 22%,transparent 22.5%),linear-gradient(135deg,var(--tone-a),var(--tone-b))}
+.play-cover-art{display:inline-flex;align-items:center;justify-content:center;width:104px;height:104px;border-radius:var(--radius-card);background:var(--cover-glow);color:var(--accent-text)}
+.play-topic{position:absolute;top:var(--card-padding);inset-inline-start:var(--card-padding);padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);background:var(--surface);color:var(--tone-a);font-size:0.75rem;font-weight:700;letter-spacing:0.02em;box-shadow:var(--shadow-button)}
+.play-cover-chip{position:absolute;top:var(--card-padding);inset-inline-end:var(--card-padding);display:inline-flex;align-items:center;gap:var(--space-1);padding:var(--space-1) var(--space-2);border-radius:var(--radius-pill);background:var(--surface);color:var(--text);font-size:0.8125rem;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:var(--shadow-button)}
+.play-start-body{display:flex;flex-direction:column;gap:var(--section-gap);padding:var(--card-padding)}
+.play-start-body:empty{display:none}
+.play-start .quiz-head p{margin:0;color:var(--muted);font-size:1.0625rem}
+.play-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;padding:0;list-style:none}
+.play-fact{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:'icon label' 'icon value';align-items:center;column-gap:var(--space-3);padding:var(--space-3);border:1px solid var(--line);border-radius:var(--radius-control);background:var(--surface-soft)}
+.play-fact-icon{grid-area:icon;display:inline-flex;align-items:center;justify-content:center;width:var(--control-height);height:var(--control-height);border-radius:var(--radius-control);background:color-mix(in srgb,var(--tone-a) 12%,var(--surface));color:var(--tone-a)}
+.play-fact-label{grid-area:label;align-self:end;color:var(--muted);font-size:0.75rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase}
+.play-fact-value{grid-area:value;align-self:start;font-size:1.125rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35}
+.play-how h2{margin:0 0 var(--space-2);color:var(--muted);font-size:0.75rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase}
+.play-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;padding:0;list-style:none;counter-reset:play-step}
+.play-steps li{display:flex;align-items:center;gap:var(--space-2);font-size:0.9375rem;font-weight:600;counter-increment:play-step}
+.play-steps li::before{content:counter(play-step);display:inline-flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--radius-pill);background:var(--tone-a);color:var(--accent-text);font-size:0.875rem;font-weight:700}
+.play-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:var(--label-gap) var(--space-3);padding:var(--card-padding);border-top:1px solid var(--line);background:var(--surface-soft)}
+.play-form .field{display:contents}
+.play-form .field > *{grid-column:1 / -1}
+.play-form .field input{grid-column:1}
+.play-form .form-error{grid-column:1 / -1;margin-top:calc(var(--form-gap) - var(--label-gap))}
+.button.play-start-button{grid-column:2;grid-row:2;min-width:128px}
+.question{margin:0;min-width:0}
+.question legend{float:left;width:100%;padding:0;margin-bottom:var(--space-2);font-weight:700}
+.question legend + *{clear:both}
+.question .question-image{margin-bottom:0}
+.options{clear:both;display:flex;flex-direction:column;gap:var(--space-2);margin-top:var(--space-3)}
+.option{display:flex;align-items:center;gap:var(--space-3);min-height:var(--control-height);padding:var(--space-2) var(--control-padding-x);border:1px solid var(--line);border-radius:var(--radius-control);cursor:pointer}
+.option{transition:border-color var(--transition),background-color var(--transition)}
+.option:hover{border-color:var(--line-strong);background:var(--surface-soft)}
+.option:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.option input{flex:none;margin:0;width:18px;height:18px;accent-color:var(--accent)}
+.countdown{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill);background:var(--bg);color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.countdown.urgent{background:var(--warning-soft);color:var(--warning)}
+@media (max-width: 520px){.play-cover{height:136px}
+.play-cover-art{width:80px;height:80px}
+.play-cover-art svg{width:44px;height:44px}
+.play-facts{gap:var(--space-2)}
+.play-fact{grid-template-columns:minmax(0,1fr);grid-template-areas:'icon' 'value' 'label';align-content:start;justify-items:center;row-gap:var(--space-1);padding:var(--space-3) var(--space-2);text-align:center}
+.play-fact-value{font-size:1rem}
+.play-fact-icon{width:var(--control-height-small);height:var(--control-height-small);margin-bottom:var(--space-1)}
+.play-fact-label{font-size:0.6875rem;letter-spacing:0.02em}
+.play-steps{grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+.play-form{grid-template-columns:minmax(0,1fr)}
+.button.play-start-button{grid-column:1;grid-row:auto;margin-top:calc(var(--form-gap) - var(--label-gap))}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i1" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/></g></symbol><symbol id="i2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></g></symbol><symbol id="i3" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></g></symbol><symbol id="i4" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2.5h8l4 4v15h-12a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1Z"/><path d="M14.5 2.5v4h4"/><path d="M10 11a2.25 2.25 0 1 1 3 2.1c-.6.25-1 .8-1 1.4v.5"/><path d="M12 18v.25"/></g></symbol><symbol id="i5" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/></g></symbol><symbol id="i6" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></g></symbol><symbol id="i7" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M5.5 7l1.25 1.25L8.75 5.5M5.5 17l1.25 1.25 2-2.75M14 7h6.5M14 17h6.5"/></g></symbol><symbol id="i10" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H10"/><path d="M14 16l4-4-4-4"/><path d="M18 12H9"/></g></symbol></svg>
+<nav class="mock-bar" aria-label="Mock-up screens">
+  <span class="mock-label">Screens</span>
+  <!-- One button per screen/state: <button type="button" data-show="id">Label</button> -->
+  <button type="button" data-show="home">PIN box (AC-3.2.1)</button>
+  <button type="button" data-show="short">Too short: Join off (AC-3.2.2)</button>
+  <button type="button" data-show="joining">Joining</button>
+  <button type="button" data-show="wrong">Wrong PIN (AC-3.2.2)</button>
+  <button type="button" data-show="locked">Locked out (AC-3.2.3)</button>
+  <button type="button" data-show="opened">Quiz opened (AC-3.2.1)</button>
+  <button type="button" data-show="by-id">Opened by id, no PIN (AC-3.2.4)</button>
+  <span class="mock-ticket">ST-3.2 · Join a private quiz with a PIN</span>
+</nav>
+<div class="app">
+  <header class="app-header">
+    <div class="app-header-inner">
+      <button class="brand" type="button" aria-label="Home" data-go="home">Quick Quiz</button>
+      <nav class="header-actions">
+        <button class="nav-button" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+          <span class="nav-label">My quizzes</span>
+        </button>
+        <button class="language-button" type="button" aria-label="Language: English">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+          <span>EN</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="account" data-auth="guest"><button class="nav-button sign-in" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i10"/></svg><span>Sign in</span></button><button class="button primary small sign-up" type="button">Sign up</button></div>
+        
+      </nav>
+    </div>
+  </header>
+  <p class="mock-note">A guest, signed out. Try the PIN 482913 on “PIN box”: anything but digits is dropped as you type, and Join comes on at 6 digits. Any other PIN is wrong; after 5 wrong PINs the next try is locked out (20 s here, a minute in the app).</p>
+  <main class="main">
+    <!-- One <section data-screen="id"> per switcher button; all but the first carry `hidden`. -->
+    <section data-screen="home" data-wide><div class="stack home"><section class="card join-banner" aria-labelledby="h1-pintitle"><div class="join-intro"><span class="join-icon" aria-hidden="true"><svg width="24" height="24" aria-hidden="true"><use href="#i1"/></svg></span><div><h2 id="h1-pintitle">Join a private quiz</h2><p class="muted join-hint" id="h1-pinhint">The 6 digits your teacher gave you</p></div></div><form class="pin-form" novalidate data-pin-form><label class="visually-hidden" for="h1-pin">Enter PIN</label><div class="pin-group"><input id="h1-pin" class="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="6-digit PIN" value="" aria-describedby="h1-pinhint"><button class="button primary join-button" type="submit" disabled>Join<svg width="16" height="16" aria-hidden="true"><use href="#i2"/></svg></button></div><p class="field-error" id="h1-pinerr" hidden><svg width="16" height="16" aria-hidden="true"><use href="#i3"/></svg><span>Wrong PIN</span></p></form></section><div data-public></div></div></section>
+    <section data-screen="short" data-wide hidden><div class="stack home"><section class="card join-banner" aria-labelledby="h2-pintitle"><div class="join-intro"><span class="join-icon" aria-hidden="true"><svg width="24" height="24" aria-hidden="true"><use href="#i1"/></svg></span><div><h2 id="h2-pintitle">Join a private quiz</h2><p class="muted join-hint" id="h2-pinhint">The 6 digits your teacher gave you</p></div></div><form class="pin-form" novalidate data-pin-form><label class="visually-hidden" for="h2-pin">Enter PIN</label><div class="pin-group"><input id="h2-pin" class="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="6-digit PIN" value="4829" aria-describedby="h2-pinhint"><button class="button primary join-button" type="submit" disabled>Join<svg width="16" height="16" aria-hidden="true"><use href="#i2"/></svg></button></div><p class="field-error" id="h2-pinerr" hidden><svg width="16" height="16" aria-hidden="true"><use href="#i3"/></svg><span>Wrong PIN</span></p></form></section><div data-public></div></div></section>
+    <section data-screen="joining" data-wide hidden><div class="stack home"><section class="card join-banner" aria-labelledby="h3-pintitle"><div class="join-intro"><span class="join-icon" aria-hidden="true"><svg width="24" height="24" aria-hidden="true"><use href="#i1"/></svg></span><div><h2 id="h3-pintitle">Join a private quiz</h2><p class="muted join-hint" id="h3-pinhint">The 6 digits your teacher gave you</p></div></div><form class="pin-form" novalidate data-pin-form><label class="visually-hidden" for="h3-pin">Enter PIN</label><div class="pin-group"><input id="h3-pin" class="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="6-digit PIN" value="482913" aria-describedby="h3-pinhint"><button class="button primary join-button" type="submit" disabled>Join<svg width="16" height="16" aria-hidden="true"><use href="#i2"/></svg></button></div><p class="field-error" id="h3-pinerr" hidden><svg width="16" height="16" aria-hidden="true"><use href="#i3"/></svg><span>Wrong PIN</span></p></form></section><div data-public></div></div></section>
+    <section data-screen="wrong" data-wide hidden><div class="stack home"><section class="card join-banner" aria-labelledby="h4-pintitle"><div class="join-intro"><span class="join-icon" aria-hidden="true"><svg width="24" height="24" aria-hidden="true"><use href="#i1"/></svg></span><div><h2 id="h4-pintitle">Join a private quiz</h2><p class="muted join-hint" id="h4-pinhint">The 6 digits your teacher gave you</p></div></div><form class="pin-form" novalidate data-pin-form><label class="visually-hidden" for="h4-pin">Enter PIN</label><div class="pin-group"><input id="h4-pin" class="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="6-digit PIN" value="482915" aria-invalid="true" aria-describedby="h4-pinhint h4-pinerr"><button class="button primary join-button" type="submit">Join<svg width="16" height="16" aria-hidden="true"><use href="#i2"/></svg></button></div><p class="field-error" id="h4-pinerr"><svg width="16" height="16" aria-hidden="true"><use href="#i3"/></svg><span>Wrong PIN</span></p></form></section><div data-public></div></div></section>
+    <section data-screen="locked" data-wide hidden><div class="stack home"><section class="card join-banner" aria-labelledby="h5-pintitle"><div class="join-intro"><span class="join-icon" aria-hidden="true"><svg width="24" height="24" aria-hidden="true"><use href="#i1"/></svg></span><div><h2 id="h5-pintitle">Join a private quiz</h2><p class="muted join-hint" id="h5-pinhint">The 6 digits your teacher gave you</p></div></div><form class="pin-form" novalidate data-pin-form><label class="visually-hidden" for="h5-pin">Enter PIN</label><div class="pin-group"><input id="h5-pin" class="pin-input" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="6-digit PIN" value="105337" aria-invalid="true" aria-describedby="h5-pinhint h5-pinerr" data-locked><button class="button primary join-button" type="submit" disabled>Join<svg width="16" height="16" aria-hidden="true"><use href="#i2"/></svg></button></div><p class="field-error" id="h5-pinerr"><svg width="16" height="16" aria-hidden="true"><use href="#i3"/></svg><span>Too many wrong PINs. Try again in a minute</span></p></form></section><div data-public></div></div></section>
+    <section data-screen="opened" hidden><div class="stack"><button class="button ghost back" type="button" data-go="home"><svg width="16" height="16" aria-hidden="true"><use href="#i6"/></svg>Back</button><section class="card play-start" data-topic="math"><div class="play-cover"><span class="play-cover-art" aria-hidden="true"><svg width="56" height="56" aria-hidden="true"><use href="#i4"/></svg></span><span class="play-topic">Maths</span><span class="play-cover-chip" aria-hidden="true"><svg width="14" height="14" aria-hidden="true"><use href="#i5"/></svg>10:00</span></div><div class="play-start-body"><header class="quiz-head"><h1>Fractions check-in · Class 6B</h1><p>A short check before Friday’s lesson: adding, simplifying and comparing fractions.</p></header><ul class="play-facts"><li class="play-fact"><span class="play-fact-icon" aria-hidden="true"><svg width="20" height="20" aria-hidden="true"><use href="#i4"/></svg></span><span class="play-fact-label">Questions</span><span class="play-fact-value">6</span></li><li class="play-fact"><span class="play-fact-icon" aria-hidden="true"><svg width="20" height="20" aria-hidden="true"><use href="#i5"/></svg></span><span class="play-fact-label">Time limit</span><span class="play-fact-value">10:00</span></li><li class="play-fact"><span class="play-fact-icon" aria-hidden="true"><svg width="20" height="20" aria-hidden="true"><use href="#i7"/></svg></span><span class="play-fact-label">Several answers</span><span class="play-fact-value">1 of 6</span></li></ul><section class="play-how" aria-labelledby="op-how"><h2 id="op-how">How it works</h2><ol class="play-steps"><li>Type your name</li><li>Answer within 10:00</li><li>Submit and see your score</li></ol></section></div><form class="form play-form" novalidate data-name-form><div class="field"><label for="op-name">Your name</label><input id="op-name" type="text" autocomplete="name" value="" aria-describedby="op-hint"><p class="hint" id="op-hint">Your teacher sees this name next to your score</p><p class="field-error" id="op-err" hidden><svg width="16" height="16" aria-hidden="true"><use href="#i3"/></svg><span>The name needs 2–32 characters</span></p></div><button class="button primary play-start-button" type="submit">Start<svg width="16" height="16" aria-hidden="true"><use href="#i2"/></svg></button></form></section></div></section>
+    <section data-screen="by-id" hidden><div class="stack"><button class="button ghost back" type="button" data-go="home"><svg width="16" height="16" aria-hidden="true"><use href="#i6"/></svg>Back</button><section class="card play-start"><div class="play-start-body"><p class="form-error" role="alert"><svg width="16" height="16" aria-hidden="true"><use href="#i3"/></svg><span>This quiz does not exist or is no longer open</span></p></div></section></div></section>
+    <template id="tpl-public"><section class="public-quizzes" aria-labelledby="pub-pub"><div class="public-head"><h1 id="pub-pub">Public quizzes</h1><p class="muted public-range">1–3 of 3</p></div><ul class="quiz-list" aria-labelledby="pub-pub"><li class="quiz-card" data-topic="geography"><div class="quiz-cover"><span class="quiz-cover-art" aria-hidden="true"><svg width="48" height="48" aria-hidden="true"><use href="#i4"/></svg></span><span class="quiz-topic">Geography</span></div><div class="quiz-card-body"><button class="quiz-title" type="button" data-go="home">World capitals</button><p class="quiz-description">Five capitals from five continents. How many do you know?</p><p class="muted quiz-meta">5 questions · by Mai Nguyen</p></div></li><li class="quiz-card" data-topic="science"><div class="quiz-cover"><span class="quiz-cover-art" aria-hidden="true"><svg width="48" height="48" aria-hidden="true"><use href="#i4"/></svg></span><span class="quiz-topic">Science</span><span class="quiz-cover-chip" aria-hidden="true"><svg width="14" height="14" aria-hidden="true"><use href="#i5"/></svg>5:00</span></div><div class="quiz-card-body"><button class="quiz-title" type="button" data-go="home">Parts of a plant</button><p class="quiz-description">Label the flower, stem, leaves and roots, and say what each one does.</p><p class="muted quiz-meta">6 questions · 5:00 time limit · by Mai Nguyen</p></div></li><li class="quiz-card" data-topic="math"><div class="quiz-cover"><span class="quiz-cover-art" aria-hidden="true"><svg width="48" height="48" aria-hidden="true"><use href="#i4"/></svg></span><span class="quiz-topic">Maths</span><span class="quiz-cover-chip" aria-hidden="true"><svg width="14" height="14" aria-hidden="true"><use href="#i5"/></svg>10:00</span></div><div class="quiz-card-body"><button class="quiz-title" type="button" data-go="home">Fractions basics</button><p class="quiz-description">Add, simplify and compare everyday fractions.</p><p class="muted quiz-meta">8 questions · 10:00 time limit · by Tom Becker</p></div></li></ul></section></template>
+  </main>
+</div>
+<script>
+(function () {
+  var screens = document.querySelectorAll('[data-screen]');
+  var tabs = document.querySelectorAll('.mock-bar [data-show]');
+  function show(id) {
+    screens.forEach(function (s) { s.hidden = s.getAttribute('data-screen') !== id; });
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-show') === id)); });
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-show')); }); });
+  // Any control in the mock-up with data-go="id" moves to that screen, as the real button would.
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]');
+    if (t && t.getAttribute('data-go')) { e.preventDefault(); show(t.getAttribute('data-go')); }
+  });
+  if (tabs.length) show(tabs[0].getAttribute('data-show'));
+  var guestAcc = document.querySelector('.account[data-auth="guest"]');
+  var userAcc = document.querySelector('.account[data-auth="user"]');
+  var app = document.querySelector('.app');
+  var lastShown = null;
+  var onShow = function () {};
+  function screenEl(id) { return document.querySelector('[data-screen="' + id + '"]'); }
+  function sync() {
+  var s = document.querySelector('[data-screen]:not([hidden])');
+  if (!s) return;
+  var user = s.hasAttribute('data-user');
+  if (userAcc) { guestAcc.hidden = user; userAcc.hidden = !user; }
+  app.classList.toggle('wide', s.hasAttribute('data-wide'));
+  var id = s.getAttribute('data-screen');
+  if (id !== lastShown) { var prev = lastShown; lastShown = id; onShow(id, prev); }
+  }
+  function go(id) { show(id); sync(); }
+  document.addEventListener('click', function () { sync(); });
+  var copies = 0;
+  function uniq(root, sfx) {
+  root.querySelectorAll('[id]').forEach(function (el) { el.id += sfx; });
+  ['for', 'aria-labelledby', 'aria-describedby'].forEach(function (a) {
+  root.querySelectorAll('[' + a + ']').forEach(function (el) {
+  el.setAttribute(a, el.getAttribute(a).split(' ').map(function (x) { return x + sfx; }).join(' '));
+  });
+  });
+  root.querySelectorAll('input[name]').forEach(function (el) { el.name += sfx; });
+  }
+  function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  function refresh(form) {
+  var status = form.getAttribute('data-status') || 'playing';
+  var left = 0;
+  form.querySelectorAll('fieldset.question').forEach(function (f) { if (!f.querySelector('input:checked')) left++; });
+  var u = form.querySelector('[data-unanswered]');
+  var b = form.querySelector('button[type="submit"]');
+  if (u && b) {
+  u.hidden = left === 0;
+  u.textContent = left + (left === 1 ? ' question left unanswered' : ' questions left unanswered');
+  b.disabled = left > 0 || status !== 'playing';
+  b.textContent = status === 'submitting' ? 'Submitting…' : 'Submit';
+  if (left > 0) b.setAttribute('aria-describedby', u.id); else b.removeAttribute('aria-describedby');
+  }
+  form.querySelectorAll('.option input').forEach(function (i) { i.disabled = status !== 'playing'; });
+  }
+  document.querySelectorAll('[data-clone]').forEach(function (slot) {
+  var copy = document.getElementById(slot.getAttribute('data-clone')).content.firstElementChild.cloneNode(true);
+  var d = slot.dataset;
+  uniq(copy, '-' + (++copies));
+  if (d.name) copy.querySelectorAll('[data-player-name]').forEach(function (el) { el.textContent = d.name; });
+  if (d.answers) d.answers.split(';').forEach(function (pair) {
+  var kv = pair.split('=');
+  kv[1].split(',').forEach(function (v) {
+  var input = copy.querySelector('fieldset[data-q="' + kv[0] + '"] input[value="' + v + '"]');
+  if (input) input.checked = true;
+  });
+  });
+  var clock = copy.querySelector('.countdown');
+  if (clock && d.clock) {
+  clock.querySelector('[role="timer"]').textContent = d.clock;
+  var p = d.clock.split(':');
+  clock.classList.toggle('urgent', Number(p[0]) * 60 + Number(p[1]) <= 10);
+  }
+  if (d.status) copy.setAttribute('data-status', d.status);
+  if (d.result) copy.setAttribute('data-result', d.result);
+  if (d.failure) { var fe = copy.querySelector('.form-error'); fe.hidden = false; fe.querySelector('span').textContent = d.failure; }
+  slot.replaceWith(copy);
+  refresh(copy);
+  });
+  document.addEventListener('change', function (ev) {
+  var f = ev.target.closest('form[data-play]');
+  if (f) refresh(f);
+  });
+  document.addEventListener('submit', function (ev) {
+  var f = ev.target.closest('form[data-play]');
+  if (!f) return;
+  ev.preventDefault();
+  var status = f.getAttribute('data-status') || 'playing';
+  var r = f.getAttribute('data-result');
+  if (status !== 'playing' || !r) return;
+  f.setAttribute('data-status', 'submitting');
+  refresh(f);
+  setTimeout(function () { go(r); f.setAttribute('data-status', 'playing'); refresh(f); }, 700);
+  });
+  document.addEventListener('submit', function (ev) {
+  var f = ev.target.closest('form[data-name-form]');
+  if (!f) return;
+  ev.preventDefault();
+  var input = f.querySelector('input'), err = f.querySelector('.field-error'), hint = f.querySelector('.hint');
+  var btn = f.querySelector('button[type="submit"]');
+  var name = input.value.trim();
+  var ok = name.length >= 2 && name.length <= 32;
+  err.hidden = ok;
+  if (!ok) {
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', hint.id + ' ' + err.id);
+  input.focus();
+  return;
+  }
+  var next = f.getAttribute('data-next');
+  if (!next) return;
+  btn.disabled = true;
+  setTimeout(function () {
+  btn.disabled = false;
+  screenEl(next).querySelectorAll('[data-player-name]').forEach(function (el) { el.textContent = name; });
+  go(next);
+  }, 600);
+  });
+  document.addEventListener('input', function (ev) {
+  var f = ev.target.closest('form[data-name-form]');
+  if (!f) return;
+  f.querySelector('.field-error').hidden = true;
+  ev.target.removeAttribute('aria-invalid');
+  ev.target.setAttribute('aria-describedby', f.querySelector('.hint').id);
+  });
+  document.querySelectorAll('[data-public]').forEach(function (slot) {
+  var copy = document.getElementById('tpl-public').content.firstElementChild.cloneNode(true);
+  uniq(copy, '-' + (++copies));
+  slot.replaceWith(copy);
+  });
+  var RIGHT = '482913', LOCK_MS = 20000, fails = 0, lockedUntil = 0;
+  function pinParts(form) {
+  return { input: form.querySelector('.pin-input'), button: form.querySelector('.join-button'), err: form.querySelector('.field-error') };
+  }
+  function setError(x, text) {
+  x.err.hidden = !text;
+  if (text) x.err.querySelector('span').textContent = text;
+  var hint = x.input.getAttribute('aria-describedby').split(' ')[0];
+  if (text) { x.input.setAttribute('aria-invalid', 'true'); x.input.setAttribute('aria-describedby', hint + ' ' + x.err.id); }
+  else { x.input.removeAttribute('aria-invalid'); x.input.setAttribute('aria-describedby', hint); }
+  }
+  document.addEventListener('input', function (ev) {
+  var form = ev.target.closest('form[data-pin-form]');
+  if (!form) return;
+  var x = pinParts(form);
+  x.input.value = x.input.value.replace(/\D/g, '').slice(0, 6);
+  if (x.input.hasAttribute('data-locked') && Date.now() < lockedUntil) return;
+  x.input.removeAttribute('data-locked');
+  setError(x, null);
+  x.button.disabled = x.input.value.length !== 6;
+  });
+  document.addEventListener('submit', function (ev) {
+  var form = ev.target.closest('form[data-pin-form]');
+  if (!form) return;
+  ev.preventDefault();
+  var x = pinParts(form);
+  if (x.input.value.length !== 6) return;
+  x.button.disabled = true;
+  setTimeout(function () {
+  if (Date.now() < lockedUntil || fails >= 5) {
+  if (!lockedUntil || Date.now() >= lockedUntil) lockedUntil = Date.now() + LOCK_MS;
+  x.input.setAttribute('data-locked', '');
+  setError(x, 'Too many wrong PINs. Try again in a minute');
+  setTimeout(function () { fails = 0; lockedUntil = 0; x.input.removeAttribute('data-locked'); setError(x, null); x.button.disabled = x.input.value.length !== 6; }, lockedUntil - Date.now());
+  return;
+  }
+  if (x.input.value === RIGHT) { fails = 0; x.button.disabled = false; go('opened'); return; }
+  fails++;
+  setError(x, 'Wrong PIN');
+  x.button.disabled = false;
+  }, 500);
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

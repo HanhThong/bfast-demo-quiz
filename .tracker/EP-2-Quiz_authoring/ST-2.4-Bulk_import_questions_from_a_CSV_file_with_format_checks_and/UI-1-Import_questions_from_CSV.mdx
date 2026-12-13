@@ -1,0 +1,12 @@
+---
+title: Import questions from CSV
+style: ui-design
+createdBy: Demo User
+createdAt: 2026-12-13T03:32:04.431Z
+updatedAt: 2026-12-13T03:32:16.780Z
+---
+
+## Approved 2026-12-13 03:32 UTC by Demo User
+
+- **Brief:** New design (the story has no acceptance criteria yet): an Import CSV button beside the Questions heading in the quiz editor opens a dialog that explains the column format (with a sample and a template), takes a file by button or drag and drop, and adds the questions after the current ones or in place of them. The browser checks the file, then shows a preview of the valid questions or a line-by-line error report. States: editor, empty dialog, checking, ready with preview, line errors, wrong header columns, not a CSV or too large, over 100 questions, and the editor after import with a notice.
+  Choices to confirm: all or nothing (nothing is imported while any line is wrong); comma or semicolon separated, a header row required, the `correct` column holds answer numbers separated by spaces (`1 3`), UTF-8, at most 1 MB; checked in the browser, and the imported questions go into the draft until Save quiz.

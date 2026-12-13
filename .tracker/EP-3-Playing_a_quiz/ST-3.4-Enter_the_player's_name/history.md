@@ -8,3 +8,15 @@
 - field: status
 - from: todo
 - to: done
+
+## 2026-12-13T03:31:44.695Z — Demo User — designed
+
+> Added the “Player's name: guest name step and signed-in start” UI design.
+>
+> Added over the BFAST MCP server.
+
+## 2026-12-13T03:31:56.865Z — Demo User — designed
+
+> Updated the “Player's name: guest name step and signed-in start” UI design.
+>
+> Updated over the BFAST MCP server.

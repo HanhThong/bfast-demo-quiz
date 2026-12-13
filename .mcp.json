@@ -2,7 +2,7 @@
   "mcpServers": {
     "bfast": {
       "type": "http",
-      "url": "http://127.0.0.1:17711/mcp"
+      "url": "http://127.0.0.1:17712/mcp"
     }
   }
 }
