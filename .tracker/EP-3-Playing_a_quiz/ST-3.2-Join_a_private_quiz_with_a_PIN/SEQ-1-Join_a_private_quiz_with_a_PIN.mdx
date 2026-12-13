@@ -18,7 +18,7 @@ sequenceDiagram
     S->>W: Type the PIN on the home page
     W->>W: 6 digits? (Join stays disabled until then)
     W->>A: POST /quizzes/join { pin }
-    A->>A: Trim spaces; has this client failed 5 times?
+    A->>A: Trim spaces. Has this client failed 5 times?
     alt Locked
         A-->>W: 429 PIN_LOCKED
     else
