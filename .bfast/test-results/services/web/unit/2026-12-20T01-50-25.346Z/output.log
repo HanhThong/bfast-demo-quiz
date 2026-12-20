@@ -1,0 +1,55 @@
+$ vitest run --coverage
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/web
+      Coverage enabled with v8
+
+ ✓ src/app/i18n/locales.test.ts (8 tests) 40ms
+ ✓ src/shared/rich-text/rich-text-dom.test.ts (15 tests) 110ms
+ ✓ src/shared/rich-text/rich-text.test.tsx (2 tests) 88ms
+ ✓ src/features/result/result-screen.test.tsx (7 tests) 645ms
+     ✓ shows the score as "2/3", the player's name, and marks each question "Correct" or "Wrong"  372ms
+ ✓ src/features/takers/takers-screen.test.tsx (4 tests) 691ms
+     ✓ TC-2.6.1.2 one row per submission, newest first: Lena (account) above Sam (Guest)  479ms
+ ✓ src/app/i18n/i18n.test.tsx (9 tests) 1010ms
+     ✓ TC-4.1.2.1 picking 日本語 changes the screen at once, <html lang> follows, and the choice is saved  427ms
+ ✓ src/features/my-quizzes/my-quizzes-screen.test.tsx (8 tests) 1700ms
+     ✓ TC-1.1.3.1 a new account sees "You have no quizzes yet" and "Create quiz"  357ms
+     ✓ AC-2.5.2 "Delete" asks first; "Cancel" keeps the quiz, the confirmation deletes it  334ms
+ ✓ src/features/home/home-screen.test.tsx (11 tests) 1844ms
+     ✓ lists the public quizzes under "Public quizzes", with their question count and author  384ms
+     ✓ AC-3.2.1 a right PIN, spaces around it, opens the quiz to play  396ms
+ ✓ src/features/play/play-screen.test.tsx (12 tests) 2108ms
+     ✓ TC-3.4.1.2 a 1-character name says "The name needs 2–32 characters", with no request to /attempts  482ms
+     ✓ TC-3.1.3.1 "Submit" is off with "1 question left unanswered" until every question has an answer  630ms
+     ✓ submitting sends every answer and shows the result  311ms
+ ✓ src/features/auth/auth-screen.test.tsx (16 tests) 4003ms
+     ✓ TC-1.3.1.1 "My quizzes" signed out shows the login form  445ms
+     ✓ TC-1.1.2.3 a 3-character password is refused under the field, with no request to /auth/register  575ms
+     ✓ AC-1.1.2 / AC-1.1.4 a password without a digit and a 1-character name are refused before sending  563ms
+     ✓ TC-1.1.5.1 two different passwords are refused under the second, with no request to /auth/register  424ms
+     ✓ TC-1.1.3.1 a new account lands on an empty "My quizzes", signed in, and the session is kept  539ms
+     ✓ an email already registered is said under the email field (EMAIL_TAKEN)  410ms
+ ✓ src/features/quiz-editor/quiz-editor.test.tsx (19 tests) 5355ms
+     ✓ more than 100 questions is TOO_MANY_QUESTIONS, and the title and answers cannot be typed past their caps  327ms
+     ✓ a question with no correct answer names its number; removing every question says QUIZ_EMPTY  882ms
+     ✓ an answer can be added up to 6 and removed down to 2  339ms
+     ✓ TC-2.1.3.1 two correct answers are saved as such, with the time limit, then back to "My quizzes"  970ms
+     ✓ an error the API answers is shown in words, with the question it names  350ms
+     ✓ "Edit" loads the quiz with its correct answers ticked, and saves it with PUT  312ms
+     ✓ what the toolbar leaves in the editable is sent as content: bold, italic, underline and sizes, and nothing else  342ms
+     ✓ an image is uploaded as its bytes with its type and the token, previewed, then saved as imageId; "Remove image" drops it  665ms
+     ✓ a question over 20 lines is QUESTION_TOO_LONG before anything is sent  328ms
+
+ Test Files  11 passed (11)
+      Tests  111 passed (111)
+   Start at  08:50:25
+   Duration  8.25s (transform 4.18s, setup 3.68s, import 6.16s, tests 17.59s, environment 12.68s)
+
+ % Coverage report from v8
+
+=============================== Coverage summary ===============================
+Statements   : 91.02% ( 1115/1225 )
+Branches     : 83.96% ( 707/842 )
+Functions    : 92.71% ( 369/398 )
+Lines        : 92.77% ( 963/1038 )
+================================================================================

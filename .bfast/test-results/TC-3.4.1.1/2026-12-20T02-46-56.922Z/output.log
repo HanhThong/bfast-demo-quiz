@@ -1,0 +1,16 @@
+$ vitest run --config vitest.e2e.config.ts -t 'TC-3.4.1.1 '
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+
+ ↓ tests/e2e/accounts.spec.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/images.spec.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/quizzes.spec.ts (20 tests | 20 skipped)
+ ✓ tests/e2e/play.spec.ts (16 tests | 15 skipped) 421ms
+     ✓ TC-3.4.1.1 Starting with no token and no name answers 400 NAME_REQUIRED  419ms
+
+ Test Files  1 passed | 3 skipped (4)
+      Tests  1 passed | 52 skipped (53)
+   Start at  09:46:57
+   Duration  751ms (transform 233ms, setup 0ms, import 463ms, tests 421ms, environment 1ms)
+
+JUNIT report written to /home/dev/Projects/bfast-demo-quiz/services/api/test-results/e2e.xml

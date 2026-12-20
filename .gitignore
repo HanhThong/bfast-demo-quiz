@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+services/*/test-results/
 *.tsbuildinfo
 .env
 e2e/test-results/

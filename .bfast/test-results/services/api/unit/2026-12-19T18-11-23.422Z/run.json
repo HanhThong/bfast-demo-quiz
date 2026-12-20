@@ -1,0 +1,21 @@
+{
+  "startedAt": "2026-12-19T18:11:23.422Z",
+  "finishedAt": "2026-12-19T18:11:34.845Z",
+  "outcome": "passed",
+  "exitCode": 0,
+  "author": "Demo User",
+  "command": "pnpm test",
+  "files": [],
+  "outputTruncated": false,
+  "warnings": [],
+  "coverage": {
+    "lines": {
+      "found": 1072,
+      "hit": 795
+    },
+    "branches": {
+      "found": 637,
+      "hit": 395
+    }
+  }
+}

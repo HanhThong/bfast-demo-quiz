@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/languages/error-messages.spec.ts:29:3 › en-US › TC-4.2.2.1 A code with no translation shows "Something went wrong, please try again" (1.0s)
+
+  1 passed (1.9s)

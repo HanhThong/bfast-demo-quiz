@@ -1,10 +1,11 @@
 import { defineConfig } from 'vitest/config'
 
-// coverage/lcov.info is for BFAST's tests.services unit suite.
+// coverage/lcov.info and test-results/unit.xml are for BFAST's tests.services unit suite.
 export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
+    reporters: ['default', ['junit', { outputFile: 'test-results/unit.xml' }]],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],

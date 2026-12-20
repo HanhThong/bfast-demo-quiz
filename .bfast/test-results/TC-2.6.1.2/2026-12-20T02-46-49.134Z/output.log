@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/quiz-authoring/takers.spec.ts:6:1 › TC-2.6.1.2 Guest Sam and signed-in Lena are both listed, Sam marked Guest (3.2s)
+
+  1 passed (4.1s)

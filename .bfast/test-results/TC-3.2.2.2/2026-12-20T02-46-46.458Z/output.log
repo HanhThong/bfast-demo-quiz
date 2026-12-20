@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/private-quiz.spec.ts:20:1 › TC-3.2.2.2 A PIN shorter than 6 digits is stopped by the form (899ms)
+
+  1 passed (1.8s)

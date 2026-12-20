@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/quiz-authoring/formatting.spec.ts:27:1 › TC-2.7.1.2 Format a question in the editor and see it on the play screen (2.4s)
+
+  1 passed (3.6s)

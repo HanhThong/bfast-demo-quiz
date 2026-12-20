@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/player-name.spec.ts:6:1 › TC-3.4.1.2 A 1-character name is stopped by the form (1.3s)
+
+  1 passed (2.3s)

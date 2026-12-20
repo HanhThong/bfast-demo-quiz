@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/languages/interface-language.spec.ts:12:3 › ja-JP › TC-4.1.1.1 A ja-JP browser opens the home page in Japanese (953ms)
+
+  1 passed (1.9s)

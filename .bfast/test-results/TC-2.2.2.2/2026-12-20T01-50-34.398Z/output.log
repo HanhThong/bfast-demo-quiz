@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/quiz-authoring/create-quiz.spec.ts:25:1 › TC-2.2.2.2 A quiz made private disappears from the home page (1.8s)
+
+  1 passed (2.7s)

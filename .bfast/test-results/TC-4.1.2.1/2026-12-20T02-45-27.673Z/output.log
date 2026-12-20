@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/languages/interface-language.spec.ts:34:3 › en-US › TC-4.1.2.1 Pick 日本語, and a reload keeps Japanese (1.7s)
+
+  1 passed (2.8s)

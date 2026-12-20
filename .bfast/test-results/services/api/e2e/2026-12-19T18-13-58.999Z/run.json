@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-12-19T18:13:58.999Z",
+  "finishedAt": "2026-12-19T18:14:16.582Z",
+  "outcome": "passed",
+  "exitCode": 0,
+  "author": "Demo User",
+  "command": "pnpm e2e",
+  "files": [],
+  "outputTruncated": false,
+  "warnings": []
+}

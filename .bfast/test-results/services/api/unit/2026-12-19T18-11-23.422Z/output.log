@@ -1,0 +1,194 @@
+$ vitest run --coverage
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+      Coverage enabled with v8
+
+ ✓ src/modules/quizzes/domain/pin.test.ts (3 tests) 40ms
+ ✓ src/modules/attempts/submit-attempt/scoring.test.ts (9 tests) 12ms
+ ✓ src/common/limits/failure-limit.test.ts (8 tests) 14ms
+ ✓ src/modules/auth/register/account-rules.test.ts (6 tests) 8ms
+ ✓ src/modules/quizzes/domain/rich-text.test.ts (11 tests) 17ms
+ ✓ src/modules/attempts/submit-attempt/parse-answers.test.ts (2 tests) 9ms
+ ✓ src/common/validation/name.test.ts (3 tests) 6ms
+ ✓ src/modules/quizzes/list-public-quizzes/list-query.test.ts (3 tests) 8ms
+ ✓ src/modules/quizzes/domain/quiz-input.test.ts (15 tests) 23ms
+[Nest] 1628391  - 12/20/2026, 1:11:24 AM    WARN [Config] JWT_SECRET is not set: using a random secret, so sessions end when the API restarts
+[Nest] 1628391  - 12/20/2026, 1:11:24 AM    WARN [Config] JWT_SECRET is not set: using a random secret, so sessions end when the API restarts
+ ✓ src/config/config.test.ts (3 tests) 320ms
+     ✓ takes JWT_SECRET from the environment  307ms
+[Nest] 1628409  - 12/20/2026, 1:11:24 AM    WARN [Config] JWT_SECRET is not set: using a random secret, so sessions end when the API restarts
+[Nest] 1628427  - 12/20/2026, 1:11:24 AM    WARN [Config] JWT_SECRET is not set: using a random secret, so sessions end when the API restarts
+ ✓ src/modules/quizzes/domain/join-token.test.ts (3 tests) 19ms
+ ✓ src/modules/auth/session/session-token.test.ts (2 tests) 16ms
+ ✓ src/modules/images/upload-image/image-rules.test.ts (4 tests) 7ms
+ ✓ src/modules/quizzes/domain/quiz-views.test.ts (5 tests) 11ms
+ ✓ src/modules/images/image-ownership.service.test.ts (3 tests) 10ms
+ ✓ src/database/seed/seed.test.ts (6 tests) 18ms
+ ✓ src/openapi.test.ts (10 tests) 369ms
+ ✓ src/modules/auth/crypto/password.test.ts (6 tests) 2139ms
+     ✓ verifies the password it hashed and nothing else  937ms
+     ✓ salts every hash  678ms
+     ✓ stores its cost in the hash  324ms
+ ✓ src/app.test.ts (13 tests) 7611ms
+     ✓ answers SIGN_IN_LOCKED after ten wrong passwords for one account from one client, before any password is checked  3581ms
+     ✓ answers 413 IMAGE_TOO_LARGE for an upload over 2 MB, before reading the rest  3080ms
+
+ Test Files  19 passed (19)
+      Tests  115 passed (115)
+   Start at  01:11:24
+   Duration  10.28s (transform 2.49s, setup 0ms, import 8.89s, tests 10.66s, environment 4ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   71.04 |       62 |   66.43 |   74.16 |                   
+ src               |   39.21 |    11.53 |   66.66 |   39.13 |                   
+  app.module.ts    |     100 |      100 |     100 |     100 |                   
+  app.ts           |     100 |      100 |     100 |     100 |                   
+  main.ts          |       0 |        0 |       0 |       0 | 8-31              
+  openapi.ts       |   33.33 |        0 |      50 |   35.29 | 42-56             
+ src/common/errors |   84.61 |       40 |     100 |   84.61 |                   
+  api-error.dto.ts |     100 |      100 |     100 |     100 |                   
+  api-error.ts     |     100 |      100 |     100 |     100 |                   
+  ...ion.filter.ts |   66.66 |       25 |     100 |   66.66 | 16-20             
+ src/common/http   |    87.5 |    84.44 |     100 |   94.73 |                   
+  body-fields.ts   |   77.77 |       80 |     100 |     100 | 8-14              
+  json-body.ts     |   80.95 |       75 |     100 |   88.23 | 25-26             
+  paging.ts        |     100 |      100 |     100 |     100 |                   
+  ...est-logger.ts |     100 |      100 |     100 |     100 |                   
+ src/common/limits |   97.29 |    96.55 |     100 |     100 |                   
+  failure-limit.ts |   97.29 |    96.55 |     100 |     100 | 35                
+ ...common/openapi |     100 |      100 |     100 |     100 |                   
+  paging.ts        |     100 |      100 |     100 |     100 |                   
+  security.ts      |     100 |      100 |     100 |     100 |                   
+ ...mon/validation |     100 |      100 |     100 |     100 |                   
+  name.ts          |     100 |      100 |     100 |     100 |                   
+ src/config        |     100 |      100 |     100 |     100 |                   
+  config.ts        |     100 |      100 |     100 |     100 |                   
+ src/database      |    12.5 |    11.11 |      20 |   11.11 |                   
+  data-source.ts   |       0 |        0 |       0 |       0 | 14-53             
+  postgres.ts      |    37.5 |    18.18 |      50 |   33.33 | 9-12              
+ ...ase/migrations |       0 |      100 |       0 |       0 |                   
+  ...tialSchema.ts |       0 |      100 |       0 |       0 | 7-119             
+ src/database/seed |   47.36 |    52.94 |   61.53 |   41.37 |                   
+  seed.ts          |   47.36 |    52.94 |   61.53 |   41.37 | 117-156           
+ ...dules/attempts |     100 |      100 |     100 |     100 |                   
+  ...pts.module.ts |     100 |      100 |     100 |     100 |                   
+ ...empts/entities |   78.57 |      100 |       0 |     100 |                   
+  ...wer.entity.ts |      70 |      100 |       0 |     100 |                   
+  ...mpt.entity.ts |   83.33 |      100 |       0 |     100 |                   
+ ...ts/list-takers |   71.87 |        0 |   42.85 |   70.96 |                   
+  ...controller.ts |   66.66 |      100 |      50 |   66.66 | 29                
+  ...takers.dto.ts |     100 |      100 |     100 |     100 |                   
+  ...rs.handler.ts |   38.46 |        0 |      25 |   38.46 | 14,28-49          
+ .../start-attempt |   48.57 |        0 |      60 |   53.33 |                   
+  ...controller.ts |   66.66 |      100 |      50 |   66.66 | 40                
+  ...ttempt.dto.ts |     100 |      100 |     100 |     100 |                   
+  ...pt.handler.ts |      15 |        0 |      50 |   18.75 | 21-46             
+ ...submit-attempt |   54.02 |    41.02 |   60.86 |   60.29 |                   
+  parse-answers.ts |     100 |      100 |     100 |     100 |                   
+  scoring.ts       |     100 |      100 |     100 |     100 |                   
+  ...controller.ts |     100 |      100 |     100 |     100 |                   
+  ...ttempt.dto.ts |     100 |      100 |     100 |     100 |                   
+  ...pt.handler.ts |   13.04 |     4.16 |   18.18 |   15.62 | 25-63             
+ src/modules/auth  |     100 |      100 |     100 |     100 |                   
+  auth.module.ts   |     100 |      100 |     100 |     100 |                   
+ ...es/auth/crypto |   96.42 |       96 |     100 |     100 |                   
+  password.ts      |   96.42 |       96 |     100 |     100 | 31                
+ ...dules/auth/dto |     100 |      100 |     100 |     100 |                   
+  session.dto.ts   |     100 |      100 |     100 |     100 |                   
+ .../auth/entities |     100 |      100 |     100 |     100 |                   
+  user.entity.ts   |     100 |      100 |     100 |     100 |                   
+ .../auth/register |   78.04 |    72.22 |     100 |   78.12 |                   
+  account-rules.ts |     100 |      100 |     100 |     100 |                   
+  ...controller.ts |     100 |      100 |     100 |     100 |                   
+  register.dto.ts  |     100 |      100 |     100 |     100 |                   
+  ...er.handler.ts |   60.86 |       50 |     100 |   61.11 | 30-38             
+ ...s/auth/session |   96.87 |    89.47 |     100 |     100 |                   
+  ....decorator.ts |     100 |      100 |     100 |     100 |                   
+  session-token.ts |     100 |      100 |     100 |     100 |                   
+  session-user.ts  |       0 |        0 |       0 |       0 |                   
+  session.guard.ts |   95.65 |    85.71 |     100 |     100 | 13,16             
+ ...s/auth/sign-in |   80.48 |    57.14 |     100 |   81.57 |                   
+  ...-in-limits.ts |     100 |      100 |     100 |     100 |                   
+  ...controller.ts |   85.71 |       50 |     100 |   85.71 | 35                
+  sign-in.dto.ts   |     100 |      100 |     100 |     100 |                   
+  ...in.handler.ts |      72 |    58.33 |     100 |   72.72 | 36-37,43-46       
+ ...les/auth/token |   48.48 |    16.66 |   33.33 |   55.55 |                   
+  ...middleware.ts |   30.76 |       25 |      25 |    37.5 | 12-16             
+  ...controller.ts |      20 |        0 |      50 |   22.22 | 34-41             
+  token.dto.ts     |     100 |      100 |     100 |     100 |                   
+ ...les/auth/users |     100 |      100 |     100 |     100 |                   
+  user-by-email.ts |     100 |      100 |     100 |     100 |                   
+ ...modules/health |     100 |      100 |     100 |     100 |                   
+  ...controller.ts |     100 |      100 |     100 |     100 |                   
+  health.dto.ts    |     100 |      100 |     100 |     100 |                   
+  health.module.ts |     100 |      100 |     100 |     100 |                   
+ ...modules/images |     100 |      100 |     100 |     100 |                   
+  ...ip.service.ts |     100 |      100 |     100 |     100 |                   
+  images.module.ts |     100 |      100 |     100 |     100 |                   
+ ...mages/entities |      90 |      100 |       0 |     100 |                   
+  image.entity.ts  |      90 |      100 |       0 |     100 |                   
+ ...ages/get-image |   84.61 |       50 |     100 |   81.81 |                   
+  ...controller.ts |   83.33 |      100 |     100 |      80 | 37                
+  ...ge.handler.ts |   85.71 |       50 |     100 |   83.33 | 15                
+ ...s/upload-image |   66.66 |    60.52 |   68.75 |   73.17 |                   
+  ...middleware.ts |   60.86 |    55.55 |      50 |   73.33 | 32-35             
+  image-rules.ts   |     100 |      100 |     100 |     100 |                   
+  ...controller.ts |   66.66 |      100 |      50 |   66.66 | 36                
+  ...-image.dto.ts |     100 |      100 |     100 |     100 |                   
+  ...ge.handler.ts |   33.33 |        0 |      50 |      40 | 17-31             
+ ...odules/quizzes |   55.55 |        0 |      20 |   55.55 |                   
+  ...ss.service.ts |   42.85 |        0 |      20 |   42.85 | 22-37             
+  ...zes.module.ts |     100 |      100 |     100 |     100 |                   
+ ...zes/change-pin |   44.44 |        0 |      40 |      50 |                   
+  ...controller.ts |   66.66 |      100 |      50 |   66.66 | 27                
+  ...ge-pin.dto.ts |     100 |      100 |     100 |     100 |                   
+  ...in.handler.ts |      25 |        0 |   33.33 |      30 | 20-27             
+ ...es/create-quiz |      50 |        0 |      80 |   53.33 |                   
+  ...controller.ts |     100 |      100 |     100 |     100 |                   
+  ...iz.handler.ts |   38.46 |        0 |   66.66 |   41.66 | 21-35             
+ ...es/delete-quiz |    62.5 |      100 |      50 |    62.5 |                   
+  ...controller.ts |   66.66 |      100 |      50 |   66.66 | 26                
+  ...iz.handler.ts |      60 |      100 |      50 |      60 | 14-15             
+ ...quizzes/domain |   80.52 |    84.02 |   79.59 |   82.97 |                   
+  join-token.ts    |     100 |      100 |     100 |     100 |                   
+  pin.ts           |     100 |      100 |     100 |     100 |                   
+  ...shape.pipe.ts |     100 |      100 |     100 |     100 |                   
+  quiz-input.ts    |   93.05 |    93.47 |     100 |      96 | 73,79             
+  quiz-store.ts    |       0 |        0 |       0 |       0 | 9-69              
+  quiz-views.ts    |    92.3 |       20 |    90.9 |    90.9 | 7                 
+  quiz.types.ts    |       0 |        0 |       0 |       0 |                   
+  require-owner.ts |       0 |        0 |       0 |       0 | 8-10              
+  rich-text.ts     |   97.95 |    98.21 |     100 |     100 | 87                
+  topics.ts        |     100 |      100 |     100 |     100 |                   
+ ...es/quizzes/dto |     100 |      100 |     100 |     100 |                   
+  ...-input.dto.ts |     100 |      100 |     100 |     100 |                   
+  ...-views.dto.ts |     100 |      100 |     100 |     100 |                   
+  rich-text.dto.ts |     100 |      100 |     100 |     100 |                   
+ ...izzes/entities |   72.72 |      100 |       0 |     100 |                   
+  ...ion.entity.ts |      80 |      100 |       0 |     100 |                   
+  ...ion.entity.ts |   66.66 |      100 |       0 |     100 |                   
+  quiz.entity.ts   |   73.68 |      100 |       0 |     100 |                   
+ ...izzes/get-quiz |      50 |        0 |      50 |   55.55 |                   
+  ...controller.ts |   66.66 |      100 |      50 |   66.66 | 42                
+  ...iz.handler.ts |   42.85 |        0 |      50 |      50 | 14-16             
+ ...es/join-by-pin |   90.62 |    66.66 |     100 |      90 |                   
+  ...controller.ts |   85.71 |       50 |     100 |   85.71 | 34                
+  ...by-pin.dto.ts |     100 |      100 |     100 |     100 |                   
+  ...in.handler.ts |   86.66 |       70 |     100 |   85.71 | 35-36             
+  pin-limit.ts     |     100 |      100 |     100 |     100 |                   
+ ...ist-my-quizzes |   72.72 |      100 |   28.57 |   76.19 |                   
+  ...controller.ts |   66.66 |      100 |      50 |   66.66 | 23                
+  ...uizzes.dto.ts |     100 |      100 |     100 |     100 |                   
+  ...es.handler.ts |    37.5 |      100 |      20 |   42.85 | 16-47             
+ ...public-quizzes |   65.38 |    56.52 |   35.71 |   68.08 |                   
+  ...controller.ts |   66.66 |      100 |      50 |   66.66 | 22                
+  ...uizzes.dto.ts |     100 |      100 |     100 |     100 |                   
+  ...es.handler.ts |      15 |        0 |   11.11 |   17.64 | 15-77             
+  list-query.ts    |     100 |      100 |     100 |     100 |                   
+ ...es/update-quiz |   20.68 |        0 |   33.33 |   23.07 |                   
+  ...controller.ts |   66.66 |      100 |      50 |   66.66 | 30                
+  ...iz.handler.ts |   15.38 |        0 |      25 |   17.39 | 24-54             
+-------------------|---------|----------|---------|---------|-------------------

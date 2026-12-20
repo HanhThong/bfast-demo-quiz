@@ -1,0 +1,16 @@
+$ vitest run --config vitest.e2e.config.ts -t 'TC-1.1.4.1 '
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+
+ ↓ tests/e2e/play.spec.ts (16 tests | 16 skipped)
+ ↓ tests/e2e/images.spec.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/quizzes.spec.ts (20 tests | 20 skipped)
+ ✓ tests/e2e/accounts.spec.ts (9 tests | 8 skipped) 1011ms
+     ✓ TC-1.1.4.1 A 1-character display name answers 400 INVALID_DISPLAY_NAME  1008ms
+
+ Test Files  1 passed | 3 skipped (4)
+      Tests  1 passed | 52 skipped (53)
+   Start at  09:45:01
+   Duration  1.39s (transform 275ms, setup 0ms, import 585ms, tests 1.01s, environment 1ms)
+
+JUNIT report written to /home/dev/Projects/bfast-demo-quiz/services/api/test-results/e2e.xml

@@ -1,0 +1,67 @@
+$ vitest run --config vitest.e2e.config.ts
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+
+ ✓ tests/e2e/images.spec.ts (8 tests) 7587ms
+     ✓ TC-2.7.1.1 Formatted question content comes back exactly as saved  842ms
+     ✓ TC-2.7.2.1 An uploaded image is served back with its type  857ms
+     ✓ TC-2.7.2.3 A quiz cannot use another user's image  1476ms
+     ✓ TC-2.7.5.1 An account keeps 300 images, and one no question used for a day is cleared away  1021ms
+     ✓ TC-2.7.3.1 An SVG upload is refused  754ms
+     ✓ TC-2.7.3.2 A text file sent as a PNG is refused  1013ms
+     ✓ TC-2.7.3.3 An image over 2 MB is refused  873ms
+     ✓ TC-2.7.4.1 An unknown formatting key or size answers 400 VALIDATION  748ms
+ ✓ tests/e2e/accounts.spec.ts (9 tests) 11985ms
+     ✓ TC-1.1.1.1 Registering a taken email answers 409  2560ms
+     ✓ TC-1.1.1.2 An email differing only in case is still taken  1299ms
+     ✓ TC-1.1.2.1 A 7-character password is refused  619ms
+     ✓ TC-1.1.2.2 A password with no digit is refused  379ms
+     ✓ TC-1.1.4.1 A 1-character display name answers 400 INVALID_DISPLAY_NAME  2330ms
+     ✓ TC-1.2.1.2 An unregistered email answers the same 401 as a wrong password  1746ms
+     ✓ answers a session token that opens the account's routes  743ms
+     ✓ answers the same 401 as POST /auth/login for a wrong password or an unknown email  1194ms
+     ✓ refuses another grant, and a body that is not form-encoded  1110ms
+ ✓ tests/e2e/play.spec.ts (16 tests) 13154ms
+     ✓ TC-3.1.1.1 Picking the correct answer scores 1  689ms
+     ✓ TC-3.1.1.2 Picking a wrong answer scores 0  772ms
+     ✓ TC-3.1.4.2 The result never names the correct answers, even of a question left blank  766ms
+     ✓ TC-3.1.2.1 Missing one correct answer scores the question wrong  761ms
+     ✓ TC-3.1.2.2 One extra wrong answer scores the question wrong  801ms
+     ✓ TC-3.1.2.3 Picking every correct answer scores 1  849ms
+     ✓ TC-3.1.5.1 GET /quizzes gives each quiz the first question's image as its preview  973ms
+     ✓ TC-3.5.1.1 GET /quizzes answers one page at a time, newest first, with the total  1019ms
+     ✓ TC-3.5.2.1 GET /quizzes?topic= lists only that topic, and counts every topic  796ms
+     ✓ TC-3.2.1.2 A PIN with spaces around it is still accepted  744ms
+     ✓ TC-3.2.2.1 A wrong PIN answers 404 PIN_INVALID  1501ms
+     ✓ TC-3.2.4.1 GET /quizzes/:id of a private quiz without the PIN answers 404  1008ms
+     ✓ TC-3.4.1.1 Starting with no token and no name answers 400 NAME_REQUIRED  447ms
+     ✓ TC-3.4.2.2 With a token the attempt keeps the user_id and the account's name, ignoring name  1002ms
+     ✓ TC-3.3.1.3.1 A player gets the questions only with the attempt, so the clock covers reading them  596ms
+     ✓ TC-3.3.1.2.1 Submitting 10 seconds late answers 409 TIME_UP  424ms
+ ✓ tests/e2e/quizzes.spec.ts (20 tests) 16690ms
+     ✓ TC-2.1.1.1 A quiz with no question answers 400 QUIZ_EMPTY  987ms
+     ✓ TC-2.1.1.2 A quiz with no title is refused  978ms
+     ✓ TC-2.1.2.1 A question with a single answer is refused  789ms
+     ✓ TC-2.1.2.2 A question with no correct answer is refused  805ms
+     ✓ TC-2.1.5.1 A title over 120 characters, an answer over 200 and a 101st question are refused  978ms
+     ✓ TC-2.1.4.1 A quiz is General unless another topic from the list is given  864ms
+     ✓ TC-2.2.1.1 The PIN has exactly 6 digits  769ms
+     ✓ TC-2.2.1.2 50 private quizzes never share a PIN  1193ms
+     ✓ TC-2.2.2.1 GET /quizzes does not contain a private quiz  613ms
+     ✓ TC-2.2.3.1 After a PIN change, the old PIN answers PIN_INVALID  1183ms
+     ✓ TC-2.2.3.2 A join token the old PIN gave stops opening the quiz once the PIN changes  1037ms
+     ✓ TC-2.2.4.1 A quiz made public cannot be joined with its old PIN  961ms
+     ✓ TC-2.5.1.1 Another user editing a quiz answers 403 NOT_OWNER  1342ms
+     ✓ TC-2.5.1.2 Editing a quiz while signed out answers 401  377ms
+     ✓ TC-2.5.2.1 Opening a deleted quiz answers 404  555ms
+     ✓ TC-2.6.1.1 Two submitted attempts are both listed, newest first  1362ms
+     ✓ TC-2.6.1.3 The list comes a page at a time, with the total  562ms
+     ✓ TC-2.6.2.1 Another user asking for the list answers 403 NOT_OWNER  590ms
+     ✓ TC-2.6.2.2 Asking for the list while signed out answers 401  308ms
+     ✓ TC-2.6.3.1 A started but unsubmitted attempt is not listed  430ms
+
+ Test Files  4 passed (4)
+      Tests  53 passed (53)
+   Start at  01:13:59
+   Duration  17.05s (transform 255ms, setup 0ms, import 495ms, tests 49.42s, environment 1ms)
+

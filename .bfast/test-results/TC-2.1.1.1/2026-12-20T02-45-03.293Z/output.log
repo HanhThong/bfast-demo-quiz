@@ -1,0 +1,16 @@
+$ vitest run --config vitest.e2e.config.ts -t 'TC-2.1.1.1 '
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+
+ ↓ tests/e2e/images.spec.ts (8 tests | 8 skipped)
+ ↓ tests/e2e/play.spec.ts (16 tests | 16 skipped)
+ ↓ tests/e2e/accounts.spec.ts (9 tests | 9 skipped)
+ ✓ tests/e2e/quizzes.spec.ts (20 tests | 19 skipped) 395ms
+     ✓ TC-2.1.1.1 A quiz with no question answers 400 QUIZ_EMPTY  392ms
+
+ Test Files  1 passed | 3 skipped (4)
+      Tests  1 passed | 52 skipped (53)
+   Start at  09:45:03
+   Duration  766ms (transform 197ms, setup 0ms, import 481ms, tests 395ms, environment 1ms)
+
+JUNIT report written to /home/dev/Projects/bfast-demo-quiz/services/api/test-results/e2e.xml

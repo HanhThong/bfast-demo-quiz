@@ -75,8 +75,9 @@ Work in the **main workspace**, not in the worktree window: tests take the maste
 
 1. Right-click ST-3.1 → **Run Tests**. Every test passes. TC-3.1.2.1, which had never run, moves from
    `todo` to `done`, and its History names the run that proved it.
-2. Tests tab: an API test's output; for a Playwright test, play the video, open the trace
-   (filmstrip), **Open in Playwright Trace Viewer**.
+2. Tests tab, **Project**: play a Playwright test's video, then **Open test case** for its steps and the
+   page at each one. **API**: the story's API tests and their output.
+   Still on **API**, **Run all** beside **Unit**: 115 tests by folder, the coverage, the run history.
 3. Right-click the first story of the Leaderboard epic from scene 2 → **Implement**: Claude Code opens
    with the prompt filled in; press Enter. It builds the leaderboard in the API and the web; the
    API reloads by itself, and Claude Code restarts the master environment through BFAST's MCP server

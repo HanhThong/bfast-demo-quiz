@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/browse-public-quizzes.spec.ts:29:1 › TC-3.5.2.2 Picking a topic shows only its quizzes, and All shows every topic again (1.5s)
+
+  1 passed (2.5s)

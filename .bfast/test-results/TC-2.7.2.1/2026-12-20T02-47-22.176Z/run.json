@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-12-20T02:47:22.176Z",
+  "finishedAt": "2026-12-20T02:47:23.520Z",
+  "outcome": "passed",
+  "exitCode": 0,
+  "author": "Demo User",
+  "command": "pnpm e2e -t \"TC-2.7.2.1 \"",
+  "evidencePattern": "e2e/evidence/**/TC-2.7.2.1.*",
+  "files": [],
+  "outputTruncated": false,
+  "warnings": []
+}

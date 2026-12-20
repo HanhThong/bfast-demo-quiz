@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/quiz-authoring/formatting.spec.ts:65:1 › TC-2.7.2.2 Add an image in the editor and see it on the play screen (2.3s)
+
+  1 passed (3.3s)

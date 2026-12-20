@@ -1,0 +1,16 @@
+$ vitest run --config vitest.e2e.config.ts -t 'TC-2.7.5.1 '
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+
+ ↓ tests/e2e/quizzes.spec.ts (20 tests | 20 skipped)
+ ↓ tests/e2e/accounts.spec.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/play.spec.ts (16 tests | 16 skipped)
+ ✓ tests/e2e/images.spec.ts (8 tests | 7 skipped) 546ms
+     ✓ TC-2.7.5.1 An account keeps 300 images, and one no question used for a day is cleared away  543ms
+
+ Test Files  1 passed | 3 skipped (4)
+      Tests  1 passed | 52 skipped (53)
+   Start at  09:47:54
+   Duration  906ms (transform 162ms, setup 0ms, import 452ms, tests 546ms, environment 1ms)
+
+JUNIT report written to /home/dev/Projects/bfast-demo-quiz/services/api/test-results/e2e.xml

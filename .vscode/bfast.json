@@ -31,10 +31,13 @@
         "folder": "services/api",
         "unit": {
           "command": "pnpm test",
-          "coverage": "coverage/lcov.info"
+          "coverage": "coverage/lcov.info",
+          "report": "test-results/unit.xml"
         },
         "e2e": {
+          "command": "pnpm e2e",
           "testCommand": "pnpm e2e -t \"{{id}} \"",
+          "report": "test-results/e2e.xml",
           "compose": [
             "web",
             "api",
@@ -48,7 +51,8 @@
         "folder": "services/web",
         "unit": {
           "command": "pnpm test",
-          "coverage": "coverage/lcov.info"
+          "coverage": "coverage/lcov.info",
+          "report": "test-results/unit.xml"
         }
       }
     ]

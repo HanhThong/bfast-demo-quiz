@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/languages/interface-language.spec.ts:24:3 › fr-FR › TC-4.1.1.2 An fr-FR browser opens the home page in English (854ms)
+
+  1 passed (1.8s)

@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/playing/time-limit.spec.ts:6:1 › TC-3.3.1.1.1 A 30-second quiz moves to the result page when time runs out (1.5s)
+
+  1 passed (2.4s)

@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 tests/languages/error-messages.spec.ts:22:3 › en-US › TC-4.2.1.1 The English interface shows "Wrong PIN" (1.5s)
+
+  1 passed (2.5s)

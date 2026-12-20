@@ -1,0 +1,16 @@
+$ vitest run --config vitest.e2e.config.ts -t 'TC-2.1.2.2 '
+
+ RUN  v4.1.12 /home/dev/Projects/bfast-demo-quiz/services/api
+
+ ↓ tests/e2e/accounts.spec.ts (9 tests | 9 skipped)
+ ↓ tests/e2e/play.spec.ts (16 tests | 16 skipped)
+ ↓ tests/e2e/images.spec.ts (8 tests | 8 skipped)
+ ✓ tests/e2e/quizzes.spec.ts (20 tests | 19 skipped) 465ms
+     ✓ TC-2.1.2.2 A question with no correct answer is refused  462ms
+
+ Test Files  1 passed | 3 skipped (4)
+      Tests  1 passed | 52 skipped (53)
+   Start at  09:45:31
+   Duration  833ms (transform 301ms, setup 0ms, import 576ms, tests 465ms, environment 1ms)
+
+JUNIT report written to /home/dev/Projects/bfast-demo-quiz/services/api/test-results/e2e.xml

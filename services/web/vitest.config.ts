@@ -20,7 +20,8 @@ export default defineConfig({
     clearMocks: true,
     restoreMocks: true,
     unstubGlobals: true,
-    // `pnpm test -- --coverage` (tests.services[web].unit in bfast.json) writes coverage/lcov.info.
+    // `pnpm test` (tests.services[web].unit in bfast.json) writes test-results/unit.xml and coverage/lcov.info.
+    reporters: ['default', ['junit', { outputFile: 'test-results/unit.xml' }]],
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'lcov'],
